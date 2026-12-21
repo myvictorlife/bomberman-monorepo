@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TEAM_COLORS } from '../../characters/cartoon/ink';
+import { teamFor } from '../../characters/cartoon/ink';
 import {
   Eye,
   Figure3d,
@@ -13,6 +13,8 @@ import {
 } from './kit';
 
 const HEAD: Point = [0.8, 0.7, 0.7];
+/** Where the legs swing from. */
+const HIP_Y = 0.72;
 /** Where the head turns, on the neck. */
 const NECK_Y = 1.45;
 /** The torso, from the hem up: radius and height. */
@@ -119,7 +121,10 @@ export class Person {
   readonly torso = new THREE.Group();
   /** What turns with the head; its origin is the middle of the skull. */
   readonly face = new THREE.Group();
-  readonly team = TEAM_COLORS[0]?.suit ?? '#3d7bdc';
+  /** The team's colour: `team` on hard things, `dye` and `dyeDark` on cloth. */
+  readonly team: string;
+  readonly dye: string;
+  readonly dyeDark: string;
   readonly accent: THREE.MeshPhysicalMaterial;
   readonly skin: THREE.MeshPhysicalMaterial;
   readonly hair: THREE.MeshPhysicalMaterial;
@@ -132,12 +137,19 @@ export class Person {
   private readonly arms: { side: Side; reach: Reach; hold: Hold }[] = [];
   private readonly habits: Habit[] = [];
   private readonly still = new Set<THREE.Group>();
+  private readonly hips: THREE.Group[] = [];
 
   constructor(
     readonly shop: Workshop,
     private readonly looks: PersonLook,
   ) {
     const kit = (this.kit = new FigureKit(shop));
+    this.team = teamFor(shop.team ?? 0).suit;
+    // Cloth drinks the light less than paint does: the same colour, deeper.
+    const deeper = (k: number) =>
+      `#${new THREE.Color(this.team).multiplyScalar(k).getHexString()}`;
+    this.dye = deeper(0.54);
+    this.dyeDark = deeper(0.3);
     this.accent = kit.material(this.team, {
       roughness: 0.35,
       clearcoat: 0.6,
@@ -195,7 +207,10 @@ export class Person {
     const { kit, face, looks } = this;
     face.add(
       kit.mesh(
-        shape(new THREE.SphereGeometry(1, 72, 48), (p) => skull(p)),
+        shape(
+          new THREE.SphereGeometry(1, kit.cut(72, 20), kit.cut(48, 14)),
+          (p) => skull(p),
+        ),
         skin,
       ),
       kit.ball(this.skin, [0, -0.13, 0.72], [0.085, 0.07, 0.075]),
@@ -282,11 +297,14 @@ export class Person {
     lift: number | ((p: THREE.Vector3) => number) = 0.11,
   ): THREE.Mesh {
     const mesh = this.kit.mesh(
-      shape(new THREE.SphereGeometry(1, 128, 96), (p) => {
-        const thick = typeof lift === 'number' ? lift : lift(p);
-        const k = THREE.MathUtils.clamp(cover(p), 0, 1);
-        skull(p).multiplyScalar(0.94 + k * (0.06 + thick));
-      }),
+      shape(
+        new THREE.SphereGeometry(1, this.kit.cut(128), this.kit.cut(96)),
+        (p) => {
+          const thick = typeof lift === 'number' ? lift : lift(p);
+          const k = THREE.MathUtils.clamp(cover(p), 0, 1);
+          skull(p).multiplyScalar(0.94 + k * (0.06 + thick));
+        },
+      ),
       material,
     );
     this.face.add(mesh);
@@ -399,16 +417,19 @@ export class Person {
     out: number,
   ): void {
     const mesh = this.kit.mesh(
-      shape(new THREE.PlaneGeometry(2, 1, 32, 8), (p) => {
-        const low = bottom(p.x);
-        p.set(
-          ...this.onFace(
-            x + p.x * half,
-            low + (top(p.x) - low) * (p.y + 0.5),
-            out,
-          ),
-        );
-      }),
+      shape(
+        new THREE.PlaneGeometry(2, 1, this.kit.cut(32, 10), this.kit.cut(8, 3)),
+        (p) => {
+          const low = bottom(p.x);
+          p.set(
+            ...this.onFace(
+              x + p.x * half,
+              low + (top(p.x) - low) * (p.y + 0.5),
+              out,
+            ),
+          );
+        },
+      ),
       material,
     );
     mesh.castShadow = false;
@@ -506,9 +527,17 @@ export class Person {
     readonly sock?: THREE.Material;
     readonly cuff?: boolean;
   }): void {
-    const { kit, group } = this;
+    const { kit } = this;
     const { cloth, shoe, shorts, sock, cuff = true } = options;
     for (const side of [-1, 1]) {
+      // Swings from the hip; what is built below is measured from the ground.
+      const hip = new THREE.Group();
+      hip.position.y = HIP_Y;
+      const group = new THREE.Group();
+      group.position.y = -HIP_Y;
+      hip.add(group);
+      this.group.add(hip);
+      this.hips.push(hip);
       const foot = shoe();
       foot.position.set(side * 0.3, 0, 0.06);
       foot.rotation.y = side * 0.24;
@@ -727,7 +756,10 @@ export class Person {
     if (hand !== this.skin) {
       // A glove: its rolled edge, where the bare arm goes in.
       const curve = new THREE.CatmullRomCurve3(way.map(vec));
-      const edge = kit.mesh(new THREE.TorusGeometry(0.1, 0.034, 14, 36), hand);
+      const edge = kit.mesh(
+        new THREE.TorusGeometry(0.1, 0.034, kit.cut(14), kit.cut(36, 14)),
+        hand,
+      );
       edge.position.copy(curve.getPointAt(0.97));
       edge.quaternion.setFromUnitVectors(
         new THREE.Vector3(0, 0, 1),
@@ -1027,16 +1059,28 @@ export class Person {
         line.rotation.z = -side * brow.tilt;
       });
 
+      const step = mood.stride === undefined ? 0 : Math.sin(mood.stride);
+      this.hips.forEach((hip, i) => {
+        const side = i ? 1 : -1;
+        hip.rotation.x = mood.seated ? -0.5 : side * step * 0.75;
+        hip.rotation.z = mood.seated ? side * 0.95 : 0;
+      });
       for (const { side, reach, hold } of this.arms) {
         const up = this.still.has(hold.arm) ? 0 : cheer;
         if (reach === 'hold') {
           // What it holds goes up level all the way.
           hold.arm.rotation.x = breath * 0.012 - up;
           hold.grip.rotation.x = -hold.arm.rotation.x;
-        } else if (reach === 'down')
+        } else if (reach === 'down') {
           hold.arm.rotation.z = side * (up * 2.25 + breath * 0.015);
+          hold.arm.rotation.x = side * step * 0.55 * (1 - up);
+        }
       }
-      group.position.y = Math.sin(cheer * Math.PI) * 0.16;
+      group.position.y =
+        Math.sin(cheer * Math.PI) * 0.16 +
+        (mood.stride === undefined
+          ? 0
+          : Math.abs(Math.cos(mood.stride)) * 0.09);
     };
     return { group, update };
   }

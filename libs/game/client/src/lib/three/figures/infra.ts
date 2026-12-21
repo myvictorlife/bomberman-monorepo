@@ -17,8 +17,8 @@ export function buildInfra(shop: Workshop): Figure3d {
     brow: { thick: 0.05, tilt: 0.06, y: 0.28 },
   });
   const { kit, face, body, torso } = p;
-  const tee = kit.cloth('#2a5cb0');
-  const dark = kit.cloth('#1f4688', 12);
+  const tee = kit.cloth(p.dye);
+  const dark = kit.cloth(p.dyeDark, 12);
 
   p.legs({
     cloth: kit.cloth('#565b3c', 7),
@@ -35,7 +35,7 @@ export function buildInfra(shop: Workshop): Figure3d {
       ctx.beginPath();
       ctx.roundRect(40, y, 432, 100, 20);
       ctx.fill();
-      ctx.fillStyle = '#2a5cb0';
+      ctx.fillStyle = p.dye;
       for (let x = 74; x < 250; x += 34) ctx.fillRect(x, y + 32, 16, 36);
       [340, 400].forEach((x, n) => {
         ctx.fillStyle = i === 0 && n ? '#e23d36' : '#39b562';

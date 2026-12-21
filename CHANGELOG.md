@@ -29,7 +29,9 @@ config file. Ordinary app-level additions are minor.
   shadow, breathing, blinking, following the pointer and cheering when picked.
   Each one is a small file over a shared body
   (`libs/game/client/src/lib/three/figures`), and `FIGURES` requires one for
-  every `CharacterId`. The arena keeps the paintings.
+  every `CharacterId`. The match behind is played by the same models, lighter
+  (`miniature`), walking, turning and riding the five mounts, 3D too
+  (`ArenaWorld`'s `models`). `/play` and `/online` keep the paintings.
   Closed hands are fists with a smooth back and folded fingers, idle ones hang
   from a rounded wrist, and Staff carries the extinguisher by its handle.
 - `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a

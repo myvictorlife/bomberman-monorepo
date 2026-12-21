@@ -30,7 +30,11 @@ export function createTitleScene(
   const calm =
     globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ??
     false;
-  const world = new ArenaWorld(canvas, { world: 'crates', calm });
+  const world = new ArenaWorld(canvas, {
+    world: 'crates',
+    calm,
+    models: true,
+  });
   host.append(canvas);
 
   const cast = CHARACTERS.slice(0, 5).map((c) => c.id);

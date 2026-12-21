@@ -20,7 +20,7 @@ export function buildGestora(shop: Workshop): Figure3d {
     brow: { thick: 0.027, tilt: 0.02, y: 0.29 },
   });
   const { kit, body, face, torso } = p;
-  const tee = kit.cloth('#2a5cb0');
+  const tee = kit.cloth(p.dye);
   const blazer = kit.cloth('#363b49');
   const edge = kit.cloth('#282c37', 12);
   const dark = kit.material('#1f2026', { roughness: 0.35, clearcoat: 0.6 });
@@ -69,7 +69,7 @@ export function buildGestora(shop: Workshop): Figure3d {
       ctx.beginPath();
       ctx.arc(128, 118, 36, 0, 7);
       ctx.fill();
-      ctx.fillStyle = '#2a5cb0';
+      ctx.fillStyle = p.dye;
       ctx.fillRect(40, 208, 176, 24);
       ctx.fillStyle = '#8b8d95';
       ctx.fillRect(66, 254, 124, 14);

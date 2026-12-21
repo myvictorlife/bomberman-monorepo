@@ -17,7 +17,7 @@ export function buildFaisca(shop: Workshop): Figure3d {
   });
   const { kit, face, torso } = p;
   const shirt = kit.cloth('#bdb59d');
-  const sash = kit.cloth('#2a5cb0');
+  const sash = kit.cloth(p.dye);
   const glove = kit.material('#26211f', { roughness: 0.65 });
   const leather = kit.material('#4a2d1b', { roughness: 0.6 });
 

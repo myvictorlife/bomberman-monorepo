@@ -23,7 +23,7 @@ export function buildCeo(shop: Workshop): Figure3d {
   const { kit, face } = p;
   const vest = kit.cloth('#1c2740');
   const seam = kit.cloth('#121a2c', 12);
-  const shirt = kit.cloth('#2a5cb0');
+  const shirt = kit.cloth(p.dye);
   const metal = kit.material('#aeb4bf', { roughness: 0.25, clearcoat: 0.5 });
   const white = kit.material('#cfcdc6', { roughness: 0.25, clearcoat: 0.8 });
 
@@ -143,7 +143,10 @@ export function buildCeo(shop: Workshop): Figure3d {
         p.onHead(turn, start - 0.1, 0.86),
         p.onHead(turn * 0.97, start + 0.22, 1.15),
         p.onHead(turn * 0.8, 1.25, 1.14),
-        [Math.sin(turn) * 0.3, 0.62, -0.42],
+        // Down the back of the head, and into it.
+        p.onHead(Math.PI - turn * 0.8, 0.95, 1.1),
+        p.onHead(Math.PI - turn * 0.8, 0.35, 1.02),
+        p.onHead(Math.PI - turn * 0.8, 0, 0.86),
       ],
       thick,
       [p.hair, lit, grey][kind],
@@ -191,6 +194,7 @@ export function buildCeo(shop: Workshop): Figure3d {
   p.grin(0.24, -0.29, 0.16, true);
 
   const { body } = p;
+  drop.userData['moves'] = true;
   p.habit((t) => {
     body.position.x = Math.sin(t * 41) * 0.005;
     body.position.z = Math.sin(t * 37) * 0.004;

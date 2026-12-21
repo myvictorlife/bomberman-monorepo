@@ -18,6 +18,10 @@ export interface FigureMood {
   cheer: number;
   /** Stands still: someone asked for less motion. */
   calm: boolean;
+  /** Mid-stride: where in the step it is, in radians. */
+  stride?: number;
+  /** On a mount: the legs hang to the sides. */
+  seated?: boolean;
 }
 
 /** What a figure is built with: everything handed to `own` is freed with the scene. */
@@ -25,6 +29,10 @@ export interface Workshop {
   own<T extends { dispose(): void }>(thing: T): T;
   /** What glossy things reflect. */
   environment: THREE.Texture | null;
+  /** Which of the team colours it wears; the first when absent. */
+  team?: number;
+  /** How finely it is made, 0…1: small on screen, a third is plenty. */
+  detail?: number;
 }
 
 export type Point = readonly [number, number, number];
@@ -34,6 +42,11 @@ export const vec = ([x, y, z]: Point) => new THREE.Vector3(x, y, z);
 /** The pieces every figure shares; each call answers a mesh ready to place. */
 export class FigureKit {
   constructor(private readonly shop: Workshop) {}
+
+  /** `count` segments, or as many as this figure's size on screen deserves. */
+  cut(count: number, least = 5): number {
+    return Math.max(least, Math.round(count * (this.shop.detail ?? 1)));
+  }
 
   material(
     color: string,
@@ -52,6 +65,8 @@ export class FigureKit {
 
   /** Woven cloth: a soft sheen and a fine bump that only shows up close. */
   cloth(color: string, repeat = 9): THREE.MeshPhysicalMaterial {
+    if ((this.shop.detail ?? 1) < 1)
+      return this.material(color, { roughness: 0.92 });
     const weave = this.paint(128, 128, (ctx) => {
       ctx.fillStyle = '#808080';
       ctx.fillRect(0, 0, 128, 128);
@@ -81,9 +96,11 @@ export class FigureKit {
     draw: (ctx: CanvasRenderingContext2D) => void,
   ): THREE.CanvasTexture {
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    const k = (this.shop.detail ?? 1) < 1 ? 0.25 : 1;
+    canvas.width = Math.ceil(width * k);
+    canvas.height = Math.ceil(height * k);
     const ctx = canvas.getContext('2d');
+    ctx?.scale(k, k);
     if (ctx) draw(ctx);
     const texture = this.shop.own(new THREE.CanvasTexture(canvas));
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -103,7 +120,11 @@ export class FigureKit {
   }
 
   ball(material: THREE.Material, at: Point, size: Point | number): THREE.Mesh {
-    const mesh = this.mesh(new THREE.SphereGeometry(1, 40, 28), material, at);
+    const mesh = this.mesh(
+      new THREE.SphereGeometry(1, this.cut(40, 10), this.cut(28, 8)),
+      material,
+      at,
+    );
     if (typeof size === 'number') mesh.scale.setScalar(size);
     else mesh.scale.set(...size);
     return mesh;
@@ -117,7 +138,8 @@ export class FigureKit {
     sides = 20,
   ): THREE.Mesh {
     const curve = new THREE.CatmullRomCurve3(points.map(vec));
-    const steps = Math.max(12, points.length * 10);
+    const steps = this.cut(Math.max(12, points.length * 10), 6);
+    sides = this.cut(sides);
     const geometry = new THREE.TubeGeometry(curve, steps, 1, sides);
     const at = geometry.attributes['position'] as THREE.BufferAttribute;
     const p = new THREE.Vector3();
@@ -142,7 +164,12 @@ export class FigureKit {
     thick: number,
   ): THREE.Mesh {
     return this.mesh(
-      new THREE.TorusGeometry(radius, thick, 16, 48).rotateX(Math.PI / 2),
+      new THREE.TorusGeometry(
+        radius,
+        thick,
+        this.cut(16),
+        this.cut(48, 14),
+      ).rotateX(Math.PI / 2),
       material,
       at,
     );
@@ -158,7 +185,12 @@ export class FigureKit {
       profile.map(([r, y]) => new THREE.Vector2(r, y)),
     );
     return this.mesh(
-      new THREE.LatheGeometry(curve.getPoints(40), 56, -arc / 2, arc),
+      new THREE.LatheGeometry(
+        curve.getPoints(this.cut(40, 10)),
+        this.cut(56, 14),
+        -arc / 2,
+        arc,
+      ),
       material,
     );
   }
@@ -184,15 +216,27 @@ export class FigureKit {
       this.ball(shine, [0.16, -0.15, 1.08], 0.05),
     );
     const lid = this.mesh(
-      new THREE.SphereGeometry(1.12, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.SphereGeometry(
+        1.12,
+        this.cut(40, 12),
+        this.cut(20, 6),
+        0,
+        Math.PI * 2,
+        0,
+        Math.PI / 2,
+      ),
       skin,
     );
     if (lash)
       lid.add(
         this.mesh(
-          new THREE.TorusGeometry(1.12, lash, 10, 40, Math.PI).rotateX(
-            Math.PI / 2,
-          ),
+          new THREE.TorusGeometry(
+            1.12,
+            lash,
+            this.cut(10),
+            this.cut(40, 10),
+            Math.PI,
+          ).rotateX(Math.PI / 2),
           ink,
         ),
       );
@@ -224,8 +268,8 @@ export class FigureKit {
         depth: deep,
         bevelSize: grow,
         bevelThickness: 0.025,
-        bevelSegments: 4,
-        curveSegments: 28,
+        bevelSegments: this.cut(4, 1),
+        curveSegments: this.cut(28, 8),
       }).rotateX(Math.PI / 2),
       material,
       [0, top, 0],
@@ -328,7 +372,7 @@ export class FigureKit {
     round = 0.02,
   ): THREE.Mesh {
     return this.mesh(
-      new RoundedBoxGeometry(...size, 4, round),
+      new RoundedBoxGeometry(...size, this.cut(4, 1), round),
       material as THREE.Material,
       at,
     );

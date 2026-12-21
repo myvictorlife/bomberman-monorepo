@@ -18,8 +18,8 @@ export function buildTester(shop: Workshop): Figure3d {
     brow: { uneven: 0.03, tilt: 0.04, y: 0.29, thick: 0.034 },
   });
   const { kit, face } = p;
-  const wool = kit.cloth('#2a5cb0', 5);
-  const cuff = kit.cloth('#1f4688', 5);
+  const wool = kit.cloth(p.dye, 5);
+  const cuff = kit.cloth(p.dyeDark, 5);
   const plaid = kit.cloth('#ffffff', 9);
   plaid.map = kit.paint(256, 256, (ctx) => {
     ctx.fillStyle = '#8f4a1f';
@@ -61,7 +61,7 @@ export function buildTester(shop: Workshop): Figure3d {
     ctx.ellipse(0, 12, 48, 70, 0, 0, 7);
     ctx.arc(0, -66, 30, 0, 7);
     ctx.fill();
-    ctx.strokeStyle = '#2f6bd0';
+    ctx.strokeStyle = p.team;
     ctx.lineWidth = 26;
     ctx.beginPath();
     ctx.arc(0, 0, 148, 0, 7);

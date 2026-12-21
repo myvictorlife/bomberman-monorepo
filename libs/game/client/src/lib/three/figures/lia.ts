@@ -25,7 +25,7 @@ export function buildLia(shop: Workshop): Figure3d {
     },
   });
   const { kit, face, body, torso } = p;
-  const scrubs = kit.cloth('#2a5cb0');
+  const scrubs = kit.cloth(p.dye);
   const coat = kit.cloth('#bfbdb6');
   const edge = kit.cloth('#a5a39c', 12);
   const rubber = kit.material('#1c1d22', { roughness: 0.4, clearcoat: 0.4 });

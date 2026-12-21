@@ -52,6 +52,7 @@ import {
   tileVariantKey,
 } from '../skins/hd/themes';
 import { TEXTURE } from '../skins/texture-keys';
+import { Cast, CastPose } from './figures/cast';
 import { solidLook, SolidLook, WORLD_LOOKS, WorldId } from './world-looks';
 
 const WALK_CYCLE = [1, 0, 2, 0];
@@ -104,6 +105,8 @@ export interface WorldOptions {
   world?: WorldId;
   /** No shaking, no sparks drifting by. */
   calm?: boolean;
+  /** Players and mounts as 3D models instead of their paintings. */
+  models?: boolean;
 }
 
 /** A deterministic stream, so the ground looks the same on every visit. */
@@ -132,6 +135,7 @@ export class ArenaWorld {
   private readonly owned: { dispose(): void }[] = [];
   private readonly calm: boolean;
   private readonly world: WorldId | undefined;
+  private readonly cast: Cast | null;
 
   private readonly sky = new THREE.HemisphereLight('#dbe4f2', '#4a3526', 1);
   private readonly sun = new THREE.DirectionalLight('#f3efe6', 1);
@@ -196,6 +200,9 @@ export class ArenaWorld {
   constructor(canvas: HTMLCanvasElement, options: WorldOptions = {}) {
     this.calm = options.calm ?? false;
     this.world = options.world;
+    this.cast = options.models
+      ? new Cast(this.scene, (thing) => this.own(thing), this.calm)
+      : null;
     this.gl = new THREE.WebGLRenderer({
       canvas,
       antialias: false,
@@ -379,7 +386,9 @@ export class ArenaWorld {
     this.syncMoment(state, time);
     this.syncTiles(state);
     this.syncBurning(state);
+    this.cast?.begin(time, dt);
     this.syncFigures(state);
+    this.cast?.end();
     this.syncItems(state, time);
     this.syncBombs(state, time);
     this.syncFire(state, time);
@@ -959,40 +968,33 @@ export class ArenaWorld {
       )
         continue;
       seen.add(player.id);
-      this.posePlayer(state, player, this.figure(player.id));
+      this.posePlayer(state, player);
     }
     for (const outsider of state.outsiders) {
       const id = `outsider:${outsider.id}`;
       seen.add(id);
-      const mesh = this.figure(id);
       const frame = outsider.moving
         ? (WALK_CYCLE[Math.floor(state.tick / 8) % 4] ?? 0)
         : 0;
-      this.dress(mesh, {
+      const pose = {
         characterId: outsider.characterId,
         facing: outsider.facing,
         frame,
         team: OUTSIDER_TEAM,
-      });
+      };
       const bob = outsider.moving
         ? 0
         : Math.abs(Math.sin(state.tick * 0.06)) * 0.06;
-      mesh.position.set(
-        this.x(outsider.x),
-        WALL_TOP + bob,
-        this.z(outsider.y) + 0.25,
-      );
-      mesh.rotation.set(this.lean(), 0, 0);
-      this.shade(mesh, '#ffffff', 0.32);
+      this.stand(id, {
+        ...pose,
+        at: [this.x(outsider.x), WALL_TOP + bob, this.z(outsider.y) - 0.05],
+        glow: 0.32,
+      });
     }
     for (const [id, mesh] of this.figures) mesh.visible = seen.has(id);
   }
 
-  private posePlayer(
-    state: GameState,
-    player: Player,
-    mesh: THREE.Mesh<THREE.BufferGeometry, Lit>,
-  ): void {
+  private posePlayer(state: GameState, player: Player): void {
     const { tick } = state;
     const team = colorSlot(playerColor(player));
     let [x, y] = [player.x, player.y];
@@ -1078,18 +1080,36 @@ export class ArenaWorld {
       glow = Math.floor(tick / 4) % 2 ? 0.9 : 0.3;
     }
 
-    this.dress(mesh, {
+    this.stand(player.id, {
       characterId: player.characterId,
       facing,
       frame,
       team,
       mountId: player.alive ? player.mountId : null,
+      walking: player.alive && player.moving,
+      at: [this.x(x), lift, this.z(y)],
+      scale: [sx, sy],
+      turn,
+      tint,
+      glow,
     });
+  }
+
+  /** Puts a figure in the scene: its model, or its painting on a card. */
+  private stand(id: string, pose: CastPose): void {
+    if (this.cast) {
+      this.cast.place(id, pose, this.dark);
+      return;
+    }
+    const mesh = this.figure(id);
+    const [x, y, z] = pose.at;
+    const [sx, sy] = pose.scale ?? [1, 1];
+    this.dress(mesh, pose);
     mesh.scale.x *= sx;
     mesh.scale.y *= sy;
-    mesh.position.set(this.x(x), lift, this.z(y) + 0.3);
-    mesh.rotation.set(this.lean(), 0, turn);
-    this.shade(mesh, tint, glow);
+    mesh.position.set(x, y, z + 0.3);
+    mesh.rotation.set(this.lean(), 0, pose.turn ?? 0);
+    this.shade(mesh, pose.tint ?? '#ffffff', pose.glow ?? 0.3);
   }
 
   /** Cut-outs lean back towards the camera, never quite flat on the floor. */
@@ -1100,6 +1120,7 @@ export class ArenaWorld {
 
   /** How far up and back a leaning figure's head is, `along` it from the feet. */
   private overhead(along: number): [up: number, back: number] {
+    if (this.cast) return [along * 1.1, 0];
     const lean = this.lean();
     return [along * Math.cos(lean), along * Math.sin(lean)];
   }

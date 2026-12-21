@@ -14,8 +14,8 @@ export function buildNovato(shop: Workshop): Figure3d {
     brow: { y: 0.27, tilt: -0.04, thick: 0.034 },
   });
   const { kit, face } = p;
-  const tee = kit.cloth('#2a5cb0');
-  const dark = kit.cloth('#1f4688', 12);
+  const tee = kit.cloth(p.dye);
+  const dark = kit.cloth(p.dyeDark, 12);
   const shorts = kit.cloth('#2f3644', 7);
 
   p.legs({
