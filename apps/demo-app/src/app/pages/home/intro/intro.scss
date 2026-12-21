@@ -1,201 +1,309 @@
-/* The opening scene is a painting, dusk whatever the theme, so its colours
-   are fixed rather than read from the theme's tokens. */
-:host {
-  display: block;
-  --intro-ink: #f4eefc;
-  --intro-muted: #eadff7;
-  --intro-gold: #ffc96b;
-  --intro-night: #120d2a;
-  --intro-line: rgba(244, 238, 252, 0.18);
-}
-
+/* The arena at night is dark in either theme, so everything over it is
+   pinned: white text, one orange button. */
 .intro {
+  --fire: #ff5a24;
+  --night: 9 12 18;
+  // What the presence pill reads.
+  --color-text-primary: #fff;
+  --color-text-secondary: #cbd3de;
+  --color-bg-surface: rgb(var(--night) / 0.6);
+  --color-border: rgb(255 255 255 / 0.2);
+  --gutter: max(4.5vw, 18px);
+
   position: relative;
+  // Under the header, which is see-through here.
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
   overflow: hidden;
-  /* The window under the sticky header, never shorter than the copy needs. */
-  height: calc(100svh - 4rem);
-  min-height: 32rem;
-  background: #1c1244;
-  color: var(--intro-ink);
+  background: #10151d;
+  color: #fff;
+
+  :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
 }
 
-.intro__scene {
+.intro__stage,
+.intro__shade {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
-.intro__copy {
-  position: absolute;
-  top: 50%;
-  left: max(1rem, 6vw);
-  display: grid;
-  gap: 1.1rem;
-  max-width: 34rem;
-  margin-top: -2rem;
-  translate: 0 -50%;
-  text-shadow: 0 2px 18px rgba(12, 8, 30, 0.4);
-  will-change: transform;
-}
+.intro__stage {
+  opacity: 0;
+  transition: opacity 0.6s;
 
-.intro__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--intro-gold);
-  font-size: 0.78rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-
-  &::before {
-    content: '';
-    width: 1.6rem;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-  }
-}
-
-.intro__title {
-  font-size: clamp(3.6rem, 12vw, 9.5rem);
-  font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.06em;
-  text-transform: uppercase;
-}
-
-.intro__lead {
-  max-width: 30rem;
-  color: var(--intro-muted);
-  font-size: var(--font-size-lg);
-  line-height: 1.55;
-}
-
-.intro__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.3rem;
-}
-
-.intro__btn {
-  padding: 0.85rem 1.6rem;
-  border-radius: var(--radius-full);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  text-shadow: none;
-
-  &--primary {
-    background: var(--intro-ink);
-    color: var(--intro-night);
-
-    &:hover {
-      background: var(--intro-gold);
-    }
-  }
-
-  &--ghost {
-    border: 1px solid var(--intro-line);
-    background: rgba(244, 238, 252, 0.1);
-    color: var(--intro-ink);
-    backdrop-filter: blur(6px);
-
-    &:hover {
-      background: rgba(244, 238, 252, 0.18);
-    }
-  }
-}
-
-.intro__hint {
-  position: absolute;
-  bottom: 1.1rem;
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 0.4rem;
-  color: var(--intro-ink);
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-decoration: none;
-  text-transform: uppercase;
-  opacity: 0.75;
-  translate: -50% 0;
-
-  &::after {
-    content: '';
-    width: 1px;
-    height: 28px;
-    background: linear-gradient(var(--intro-ink), transparent);
-    animation: intro-drip 1.6s ease-in-out infinite;
-  }
-
-  &:hover {
+  [data-scene='3d'] & {
     opacity: 1;
   }
 }
 
-.intro__btn,
-.intro__hint {
-  &:focus-visible {
-    outline: 2px solid var(--intro-gold);
-    outline-offset: 3px;
+.intro__shade {
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--night) / 0.86),
+      rgb(var(--night) / 0.5) 30%,
+      transparent 54%
+    ),
+    linear-gradient(0deg, rgb(var(--night) / 0.6), transparent 28%),
+    linear-gradient(180deg, rgb(var(--night) / 0.85), transparent 18%);
+}
+
+/* No 3D here: the 2D match, large and dimmed, with the character on it. */
+.intro__flat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+
+.intro__figure {
+  position: absolute;
+  right: 12%;
+  bottom: 18%;
+  height: 58%;
+  filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.6));
+}
+
+.intro__copy {
+  position: absolute;
+  top: 52%;
+  left: var(--gutter);
+  width: min(35rem, 46vw);
+  transform: translateY(-50%);
+}
+
+.intro__title {
+  margin: 0 0 0 -0.04em;
+  font-family: Archivo, Inter, system-ui, sans-serif;
+  font-size: clamp(3.75rem, 8.2vw, 9.25rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+
+.intro__lead {
+  max-width: 23em;
+  margin: 1.4rem 0 1.9rem;
+  color: #e4e9f0;
+  font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+  line-height: 1.45;
+}
+
+.intro__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.75rem;
+  padding: 0 3.4rem;
+  border-radius: 14px;
+  background: var(--fire);
+  box-shadow: 0 0 46px rgb(255 90 36 / 0.45);
+  color: #170501;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    scale 0.15s;
+
+  &:hover {
+    background: #ff7a45;
+    scale: 1.03;
+  }
+
+  &:active {
+    scale: 0.98;
   }
 }
 
-@keyframes intro-drip {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  50% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  51% {
-    transform-origin: bottom;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
+.intro__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 1rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.4);
+    text-underline-offset: 6px;
+
+    &:hover {
+      text-decoration-color: #fff;
+    }
   }
 }
 
-/* Phones: the art keeps the top, the copy sits low over a shade. */
-@media (max-width: 759px) {
-  .intro::after {
-    content: '';
-    position: absolute;
-    inset: 40% 0 0;
-    background: linear-gradient(transparent, rgba(12, 8, 30, 0.85));
-    pointer-events: none;
+.intro__presence {
+  margin-top: 0.75rem;
+}
+
+.intro__who {
+  position: absolute;
+  right: var(--gutter);
+  bottom: max(4vh, 20px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgb(var(--night) / 0.78);
+}
+
+.intro__name {
+  width: 14.5rem;
+  text-align: center;
+
+  strong {
+    display: block;
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+
+  span {
+    color: #cbd3de;
+    font-size: 0.875rem;
+  }
+}
+
+.intro__turn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 0;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* Upright: the character on top, the way in under the thumb. */
+@media (max-aspect-ratio: 9/10) {
+  .intro__shade {
+    background:
+      linear-gradient(
+        0deg,
+        rgb(var(--night) / 0.95) 18%,
+        rgb(var(--night) / 0.55) 40%,
+        transparent 56%
+      ),
+      linear-gradient(180deg, rgb(var(--night) / 0.85), transparent 16%);
   }
 
   .intro__copy {
     top: auto;
-    bottom: 4.5rem;
-    left: 1rem;
-    right: 1rem;
-    z-index: 1;
-    max-width: none;
-    margin-top: 0;
-    translate: none;
-    gap: 0.8rem;
+    right: 18px;
+    bottom: max(3vh, 18px);
+    left: 18px;
+    width: auto;
+    transform: none;
+  }
+
+  .intro__title {
+    font-size: clamp(3.25rem, 17.4vw, 8rem);
   }
 
   .intro__lead {
-    font-size: var(--font-size-base);
+    margin: 0.75rem 0 1rem;
+    font-size: 1.0625rem;
   }
 
-  .intro__hint {
-    z-index: 1;
+  .intro__play {
+    width: 100%;
+  }
+
+  .intro__more {
+    justify-content: center;
+    margin-top: 0.4rem;
+  }
+
+  .intro__presence {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.25rem;
+  }
+
+  .intro__who {
+    top: 5rem;
+    right: 18px;
+    bottom: auto;
+    left: 18px;
+    justify-content: space-between;
+  }
+
+  .intro__name {
+    flex: 1;
+    width: auto;
+  }
+
+  .intro__figure {
+    right: 50%;
+    bottom: 44%;
+    height: 34%;
+    transform: translateX(50%);
+  }
+}
+
+/* A phone held sideways. */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .intro {
+    min-height: 20rem;
+  }
+
+  .intro__title {
+    font-size: 3.6rem;
+  }
+
+  .intro__lead {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .intro__play {
+    min-height: 3.4rem;
+    font-size: 1.25rem;
+  }
+
+  .intro__more {
+    margin-top: 0.25rem;
+  }
+
+  .intro__presence {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro__hint::after {
-    animation: none;
+  .intro__stage,
+  .intro__play {
+    transition: none;
   }
 }

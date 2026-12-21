@@ -230,4 +230,14 @@ describe('HeaderComponent', () => {
       expect(spectator.query('[data-testid="account-menu-panel"]')).toBeNull();
     });
   });
+
+  it('floats in the dark theme over a picture, and only then', () => {
+    const bar = () => spectator.query('header') as HTMLElement;
+    expect(bar().classList).not.toContain('header--overlay');
+    expect(bar().hasAttribute('data-theme')).toBe(false);
+
+    spectator.setInput('overlay', true);
+    expect(bar().classList).toContain('header--overlay');
+    expect(bar().getAttribute('data-theme')).toBe('dark');
+  });
 });

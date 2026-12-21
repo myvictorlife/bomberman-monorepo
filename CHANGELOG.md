@@ -11,7 +11,28 @@ config file. Ordinary app-level additions are minor.
 
 ## [Unreleased]
 
+### Added
+
+- **Versus matches are drawn in 3D.** `/play` and `/online` now build the
+  arena with three.js: solid pillars and crates with the five themes' own
+  paintings on them, real light and shadow, fire that glows and splinters
+  that fly. Rules, sounds, keys and the server are untouched: the renderer
+  (`libs/game/client/src/lib/three`) sits behind the same `ArenaHandle` as the
+  Phaser one, and `mountArena` picks between them. Campaign stages, a chosen
+  skin and browsers without a graphics card keep the 2D arena.
+- `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a
+  picture at the top of the page.
+
 ### Changed
+
+- **A new first screen.** The home opens on the 3D arena with the bots playing
+  in it, the player's own character up front with arrows to change it (the
+  same choice as `/characters`), one button to play online and links to train
+  with bots and to the stages. The painted dusk scene, the "live match"
+  section, its facts and its ticker are gone. Without 3D the same layout sits
+  on the 2D demo match.
+- The dark theme's tokens now also apply under `[data-theme='dark']` on any
+  element, for a part of a page that stays dark.
 
 - **An outsider who gets in comes in wearing the vest, for 3 s.** The
   thrower whose bomb takes someone's place used to get a hidden 1 s shield;

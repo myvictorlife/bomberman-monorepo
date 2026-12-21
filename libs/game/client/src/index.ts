@@ -10,6 +10,7 @@ export * from './lib/creatures/creature-art';
 export * from './lib/creatures/paint-creature';
 export * from './lib/hud';
 export * from './lib/mount-arena';
+export * from './lib/mount-title-scene';
 export * from './lib/preview/arena-preview';
 export * from './lib/preview/demo-scenes';
 export * from './lib/preview/demo-videos';

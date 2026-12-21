@@ -22,7 +22,6 @@ import { PodiumComponent } from './podium/podium';
 import { RulesBoardComponent } from './rules-board/rules-board';
 import { PodiumSceneComponent } from './podium-scene/podium-scene';
 import { PowerUpOrbitComponent } from './power-up-orbit/power-up-orbit';
-import { PresenceComponent } from './presence/presence';
 
 interface GameMode {
   titleKey: string;
@@ -72,7 +71,6 @@ interface ControlScheme {
     RulesBoardComponent,
     PodiumComponent,
     PodiumSceneComponent,
-    PresenceComponent,
     PowerUpOrbitComponent,
     VirtualGamepadComponent,
   ],
@@ -90,30 +88,15 @@ export class HomePage {
   /** Whether the podium has something to show; `off` hides its section. */
   readonly podiumStatus = computed(() => this.podium().status());
 
-  readonly facts = ['HOME.FACT_1', 'HOME.FACT_2', 'HOME.FACT_3'];
-
   /** A mode card was opened. */
   trackMode(mode: GameMode['video']): void {
     this.analytics.logEvent('play_click', { mode, from: 'modes' });
   }
 
   /** A "play" button was pressed: which mode, and which of the page's buttons. */
-  trackPlay(mode: 'online', from: 'hero' | 'band'): void {
+  trackPlay(mode: 'online', from: 'band'): void {
     this.analytics.logEvent('play_click', { mode, from });
   }
-  readonly ticker = [
-    'HOME.TICKER_1',
-    'HOME.TICKER_2',
-    'HOME.TICKER_3',
-    'HOME.TICKER_4',
-  ];
-
-  /** Sprites drifting around the hero stage. */
-  readonly floaters = [
-    TEXTURE.bomb(1),
-    TEXTURE.powerUp('fire'),
-    TEXTURE.powerUp('speed'),
-  ];
 
   readonly modes: GameMode[] = [
     {
@@ -233,7 +216,7 @@ export class HomePage {
         const keys = sprite.nativeElement.dataset['sprites']?.split(',') ?? [];
         paintSprites(sprite.nativeElement, keys);
       }
-      // The hero's stage and the mode cards play little matches, run by the rules themselves.
+      // The mode cards and the phone play little matches, run by the rules themselves.
       const videos = new DemoVideos(this.videos().map((v) => v.nativeElement));
       destroyRef.onDestroy(() => videos.stop());
     });

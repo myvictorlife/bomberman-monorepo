@@ -1,20 +1,68 @@
-<section class="intro" data-testid="home-intro">
-  <canvas #canvas class="intro__scene" aria-hidden="true"></canvas>
-  <div #copy class="intro__copy">
-    <span class="intro__eyebrow">{{ 'HOME.HERO_BADGE' | translate }}</span>
+<section class="intro" data-testid="home-intro" [attr.data-scene]="scene()">
+  @if (scene() === 'flat') {
+  <canvas
+    #flat
+    data-video="hero"
+    class="intro__flat"
+    aria-hidden="true"
+  ></canvas>
+  <canvas #figure class="intro__figure" aria-hidden="true"></canvas>
+  }
+  <div #stage class="intro__stage" aria-hidden="true"></div>
+  <div class="intro__shade" aria-hidden="true"></div>
+
+  <div class="intro__copy">
     <h1 class="intro__title">{{ 'HOME.HERO_TITLE' | translate }}</h1>
     <p class="intro__lead">{{ 'HOME.HERO_SUBTITLE' | translate }}</p>
-    <div class="intro__ctas">
+    <a
+      routerLink="/online"
+      class="intro__play"
+      (click)="trackPlay('online')"
+      data-testid="home-play"
+      >{{ 'HOME.CTA_ONLINE' | translate }}</a
+    >
+    <div class="intro__more">
       <a
-        routerLink="/online"
-        class="intro__btn intro__btn--primary"
-        (click)="trackPlay()"
-        >{{ 'HOME.CTA_PLAY' | translate }}</a
+        routerLink="/play"
+        [queryParams]="{ bots: 3 }"
+        (click)="trackPlay('local')"
+        >{{ 'HOME.CTA_BOTS' | translate }}</a
       >
-      <a href="#como-jogar" class="intro__btn intro__btn--ghost"
-        >{{ 'HOME.CTA_HOW' | translate }}</a
+      <a routerLink="/campaign" (click)="trackPlay('campaign')"
+        >{{ 'HOME.CTA_STAGES' | translate }}</a
       >
     </div>
+    <app-presence class="intro__presence" />
   </div>
-  <a href="#ao-vivo" class="intro__hint">{{ 'HOME.SCROLL' | translate }}</a>
+
+  <div
+    class="intro__who"
+    role="group"
+    [attr.aria-label]="'HOME.WHO' | translate"
+  >
+    <button
+      type="button"
+      class="intro__turn"
+      (click)="turn(-1)"
+      [attr.aria-label]="'HOME.WHO_PREVIOUS' | translate"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 4l-8 8 8 8" />
+      </svg>
+    </button>
+    <div class="intro__name" aria-live="polite" data-testid="home-character">
+      <strong>{{ textKey('NAME') | translate }}</strong>
+      <span>{{ textKey('JOB') | translate }}</span>
+    </div>
+    <button
+      type="button"
+      class="intro__turn"
+      (click)="turn(1)"
+      [attr.aria-label]="'HOME.WHO_NEXT' | translate"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 4l8 8-8 8" />
+      </svg>
+    </button>
+  </div>
 </section>

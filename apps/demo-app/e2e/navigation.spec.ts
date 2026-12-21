@@ -15,6 +15,30 @@ test.describe('navigation', () => {
     await expect(page).toHaveTitle(/.+/);
   });
 
+  test('picks the character from the first screen, for the whole game', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const name = page.locator('[data-testid="home-character"] strong');
+    const first = await name.textContent();
+    await page.locator('.intro__turn').last().click();
+    await expect(name).not.toHaveText(first ?? '');
+    const chosen = await name.textContent();
+
+    // Past the picture, the header is a solid bar again; at the top it floats.
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveClass(/header--overlay/);
+    await page.evaluate(() => scrollTo(0, innerHeight * 2));
+    await expect(bar).not.toHaveClass(/header--overlay/);
+
+    await page.reload();
+    await expect(name).toHaveText(chosen ?? '');
+    await expect(page.locator('[data-testid="home-play"]')).toHaveAttribute(
+      'href',
+      '/online',
+    );
+  });
+
   test('lazy-loads the profile feature', async ({ page }) => {
     await page.goto('/profile');
 

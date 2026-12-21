@@ -132,6 +132,7 @@ const depConstraints = [
     bannedExternalImports: [
       '@angular/*',
       'phaser',
+      'three',
       'firebase',
       'firebase/*',
       '@colyseus/sdk',

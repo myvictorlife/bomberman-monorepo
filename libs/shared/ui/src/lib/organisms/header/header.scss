@@ -75,6 +75,19 @@
   box-shadow: var(--shadow-sm);
 }
 
+.header--overlay {
+  position: fixed;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+  color-scheme: dark;
+  // Over a picture: full white, with its own shadow to stand on.
+  --color-text-secondary: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.9);
+}
+
 .header__inner {
   max-width: 72rem;
   margin: 0 auto;

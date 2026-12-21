@@ -59,6 +59,11 @@ export class HeaderComponent {
    * takes the button's place. An input so the organism stays presentational.
    */
   readonly account = input<HeaderAccount>({ state: 'off' });
+  /**
+   * The bar floats over a dark picture at the top of the page: see-through,
+   * in the dark theme whatever the page's, and taking no room.
+   */
+  readonly overlay = input(false);
   /** "Continue with Google" was chosen in the account menu. */
   readonly signInWithGoogle = output<void>();
   readonly signOut = output<void>();

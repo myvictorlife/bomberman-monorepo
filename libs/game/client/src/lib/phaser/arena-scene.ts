@@ -26,6 +26,8 @@ import {
   ThrownBomb,
 } from '@libs/game-core';
 import * as Phaser from 'phaser';
+import { isTyping } from '../key-names';
+import { eggStage } from '../skins/egg-stage';
 import { mountMoment, powerUpMoment } from '../audio/quips';
 import { Sfx } from '../audio/sfx';
 import { Voice } from '../audio/voice';
@@ -54,7 +56,6 @@ import {
   FRAME_PLACE,
   FRAME_SCARED,
 } from '../characters/cartoon/ink';
-import { EGG_STAGES } from '../skins/hd/egg';
 import { loadArenaTheme, tileTextureKey } from '../skins/hd/themes';
 import { ArenaSkin } from '../skins/skin';
 import { paintCreatureFrame } from '../creatures/paint-creature';
@@ -291,7 +292,7 @@ export class ArenaScene extends Phaser.Scene {
     const sync = () => {
       // A focus change can land after the game is gone: nothing to sync then.
       if (!keyboard.manager) return;
-      const typing = isTextField(document.activeElement);
+      const typing = isTyping(document.activeElement);
       keyboard.enabled = !typing;
       if (typing) {
         keyboard.disableGlobalCapture();
@@ -314,7 +315,7 @@ export class ArenaScene extends Phaser.Scene {
     // focus off the text field — so do that part here.
     const takeBack = () => {
       const active = document.activeElement;
-      if (isTextField(active)) (active as HTMLElement).blur();
+      if (isTyping(active)) (active as HTMLElement).blur();
     };
     const canvas = this.game.canvas;
     document.addEventListener('focusin', sync);
@@ -2115,38 +2116,7 @@ export class ArenaScene extends Phaser.Scene {
   }
 }
 
-/** How cracked an egg is: the nearer the closest living player, the further along. */
-export function eggStage(state: GameState, col: number, row: number): number {
-  let nearest = Infinity;
-  for (const player of state.players) {
-    if (!player.alive) continue;
-    nearest = Math.min(nearest, Math.hypot(player.x - col, player.y - row));
-  }
-  if (nearest < 1.2) return EGG_STAGES - 1;
-  if (nearest < 2) return 2;
-  if (nearest < 3) return 1;
-  return 0;
-}
-
 export { flameFrame };
-
-function isTextField(element: Element | null): boolean {
-  if (!element) return false;
-  if (element instanceof HTMLTextAreaElement) return true;
-  if (element instanceof HTMLInputElement) {
-    return ![
-      'button',
-      'checkbox',
-      'radio',
-      'range',
-      'submit',
-      'reset',
-      'color',
-      'file',
-    ].includes(element.type);
-  }
-  return element instanceof HTMLElement && element.isContentEditable;
-}
 
 /** An anthill: a cone of red earth with a dark hole on top. */
 function paintMound(ctx: CanvasRenderingContext2D, size: number): void {

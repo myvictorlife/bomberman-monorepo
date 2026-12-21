@@ -116,7 +116,7 @@ theme             →  (no dependencies)
 - Anything importing `@libs/auth-firebase` except the app — same rule as
   analytics: libraries depend on `@libs/auth`.
 - `apps/game-server` importing browser code. `bannedExternalImports` on
-  `scope:game-server` turns `@angular/*`, `phaser` or the Firebase web SDK into
+  `scope:game-server` turns `@angular/*`, `phaser`, `three` or the Firebase web SDK into
   a lint error there.
 - Any library except the app importing `@libs/analytics-firebase` — picking a
   vendor is a composition decision, made once in `app.config.ts`. Libraries depend

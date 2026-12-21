@@ -4,6 +4,7 @@ import { ControlScheme, PlayerController } from './controls';
 import { HudSnapshot } from './hud';
 import { ArenaSession } from './session/arena-session';
 import { ArenaSkin } from './skins/skin';
+import { canDraw3d } from './webgl';
 
 export interface ArenaOptions {
   /**
@@ -55,10 +56,21 @@ export type ArenaLauncher = (
 ) => Promise<ArenaHandle>;
 
 /**
- * Starts a local match inside `host`. Phaser (~1 MB) is loaded here with
- * `import()`, so it is only downloaded when someone actually opens the game.
+ * Starts a match inside `host`. A versus round is drawn in 3D where the
+ * browser has a graphics card for it; a campaign stage, a chosen skin and
+ * everything else get the 2D arena. Either renderer (~1 MB) is loaded here
+ * with `import()`, so it is only downloaded when someone opens the game.
  */
 export const mountArena: ArenaLauncher = async (host, options) => {
+  const stage = options.stageId ?? options.session?.state.stage;
+  if (!stage && !options.skin && canDraw3d()) {
+    try {
+      const { createArena3d } = await import('./three/create-arena-3d');
+      return createArena3d(host, options);
+    } catch (error) {
+      console.warn('The 3D arena could not start; drawing it in 2D.', error);
+    }
+  }
   const { createArenaGame } = await import('./phaser/create-arena-game');
   return createArenaGame(host, options);
 };

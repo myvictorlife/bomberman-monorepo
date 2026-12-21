@@ -1,4 +1,8 @@
-<header class="header">
+<header
+  class="header"
+  [class.header--overlay]="overlay()"
+  [attr.data-theme]="overlay() ? 'dark' : null"
+>
   <div class="header__inner">
     <a
       routerLink="/"
