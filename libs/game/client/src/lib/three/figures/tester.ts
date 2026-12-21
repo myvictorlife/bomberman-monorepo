@@ -74,43 +74,39 @@ export function buildTester(shop: Workshop): Figure3d {
 
   // The magnifying glass, up at eye level.
   const right = p.arm(1, 'hold', { cloth: plaid, cuff: edge });
-  p.fist(right, 1);
   const brass = kit.material('#a8812f', { roughness: 0.25, clearcoat: 0.7 });
   const loupe = new THREE.Group();
-  loupe.position.set(0, 0.02, 0.05);
-  loupe.rotation.set(-0.15, -0.1, -0.2);
-  const lens = kit.ball(lensGlass(p), [0, 0.44, 0], [0.2, 0.2, 0.04]);
+  const lens = kit.ball(lensGlass(p), [0, 0.48, 0], [0.2, 0.2, 0.04]);
   lens.castShadow = false;
   loupe.add(
     kit.limb(
       wood,
       [
-        [0, -0.16, 0],
+        [0, -0.2, 0],
         [0, 0, 0],
-        [0, 0.16, 0],
+        [0, 0.2, 0],
       ],
       0.042,
       14,
     ),
-    kit.ball(wood, [0, -0.16, 0], 0.05),
+    kit.ball(wood, [0, -0.2, 0], 0.055),
     kit.mesh(
       new THREE.CylinderGeometry(0.03, 0.045, 0.1, 16),
       brass,
-      [0, 0.2, 0],
+      [0, 0.24, 0],
     ),
-    kit.mesh(new THREE.TorusGeometry(0.21, 0.034, 16, 48), brass, [0, 0.44, 0]),
+    kit.mesh(new THREE.TorusGeometry(0.21, 0.034, 16, 48), brass, [0, 0.48, 0]),
     lens,
   );
-  right.grip.add(loupe);
+  p.grasp(right, 1, 'along', [-0.15, -0.35, -0.3]).add(loupe);
 
   // The stamp. It has never said yes.
   const left = p.arm(-1, 'down', { cloth: plaid, cuff: edge });
-  p.fist(left, -1);
   const red = kit.material('#a8241f', { roughness: 0.5 });
   const stamp = new THREE.Group();
-  stamp.position.set(0, -0.07, 0.05);
+  stamp.position.y = -0.05;
   stamp.add(
-    kit.ball(wood, [0, 0.14, 0], 0.062),
+    kit.ball(wood, [0, 0.1, -0.03], 0.05),
     kit.mesh(
       new THREE.CylinderGeometry(0.035, 0.045, 0.3, 16),
       wood,
@@ -119,7 +115,7 @@ export function buildTester(shop: Workshop): Figure3d {
     kit.box(wood, [0.32, 0.07, 0.17], [0, -0.17, 0], 0.025),
     kit.box(red, [0.3, 0.035, 0.15], [0, -0.215, 0], 0.012),
   );
-  left.grip.add(stamp);
+  p.grasp(left, -1, 'over', [0, 0.35, 0]).add(stamp);
 
   // The beanie: ribbed wool over a turned-up cuff.
   p.scalp(({ z }) => -0.35 + Math.max(0, z) * 1.0, 0.05);

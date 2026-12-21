@@ -74,11 +74,11 @@ export function buildFaisca(shop: Workshop): Figure3d {
   torso.add(pouch);
 
   for (const side of [-1, 1] as const)
-    p.fist(
+    p.akimbo(
       p.arm(side, 'hip', { cloth: shirt, sleeve: 0, hand: glove }),
       side,
       glove,
-    ).rotation.z = side * 0.4;
+    );
 
   // Singed hair over a bandana.
   p.scalp(({ z }) => -0.12 + Math.max(0, z) * 0.7, 0.05);

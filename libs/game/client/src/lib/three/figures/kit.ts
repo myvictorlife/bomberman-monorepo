@@ -43,6 +43,11 @@ export const vec = ([x, y, z]: Point) => new THREE.Vector3(x, y, z);
 export class FigureKit {
   constructor(private readonly shop: Workshop) {}
 
+  /** Has `thing` freed with the scene. */
+  keep<T extends { dispose(): void }>(thing: T): T {
+    return this.shop.own(thing);
+  }
+
   /** `count` segments, or as many as this figure's size on screen deserves. */
   cut(count: number, least = 5): number {
     return Math.max(least, Math.round(count * (this.shop.detail ?? 1)));

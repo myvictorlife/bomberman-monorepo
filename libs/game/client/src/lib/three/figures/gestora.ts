@@ -127,7 +127,7 @@ export function buildGestora(shop: Workshop): Figure3d {
 
   // The laptop, clamped to the ribs.
   const other = p.arm(1, 'down', { cloth: blazer, cuff: edge, still: true });
-  p.fist(other, 1);
+  p.grasp(other, 1, 'along');
   const metal = kit.material('#8d929d', { roughness: 0.3, clearcoat: 0.4 });
   const laptop = new THREE.Group();
   laptop.position.set(0.62, 0.82, 0.16);

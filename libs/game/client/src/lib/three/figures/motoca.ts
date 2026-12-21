@@ -55,7 +55,12 @@ export function buildMotoca(shop: Workshop): Figure3d {
       0.02,
     );
 
-  p.fist(p.arm(-1, 'hold', { cloth: jacket, cuff: trim }), -1, p.skin, true);
+  p.grasp(
+    p.arm(-1, 'hold', { cloth: jacket, cuff: trim }),
+    -1,
+    'up',
+    [-0.05, -0.4, 0.08],
+  );
   const right = p.arm(1, 'hold', { cloth: jacket, cuff: trim });
   phone(p, p.pinch(right, 1, 0.115), (ctx) => {
     ctx.fillStyle = '#6fae9f';

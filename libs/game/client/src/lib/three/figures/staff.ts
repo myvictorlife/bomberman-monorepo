@@ -78,7 +78,7 @@ export function buildStaff(shop: Workshop): Figure3d {
   });
 
   const hip = p.arm(-1, 'hip', { cloth: jacket, cuff: p.accent });
-  p.fist(hip, -1).rotation.z = -0.4;
+  p.akimbo(hip, -1);
 
   // The extinguisher, always at hand.
   const right = p.arm(1, 'down', {
@@ -87,9 +87,9 @@ export function buildStaff(shop: Workshop): Figure3d {
     still: true,
   });
   // Closed on the handle from above, the fingers going under it.
-  p.fist(right, 1).rotation.x = Math.PI / 2;
+  p.grasp(right, 1, 'over', [Math.PI / 2, 0, 0]);
   const tank = new THREE.Group();
-  tank.position.set(-0.02, -0.07, 0.02);
+  tank.position.set(0, -0.065, 0.02);
   tank.add(
     kit.turned(red, [
       [0.001, -0.56],
@@ -107,15 +107,14 @@ export function buildStaff(shop: Workshop): Figure3d {
     kit.limb(
       rubber,
       [
-        [0, -0.1, 0.03],
-        [0, -0.02, 0.16],
         [0, 0.02, 0.2],
-        [0, 0.02, 0.1],
+        [0, 0.02, 0],
         [0, 0.02, -0.18],
       ],
       0.03,
       14,
     ),
+    kit.ball(rubber, [0, 0.02, 0.2], 0.036),
     kit.limb(
       rubber,
       [

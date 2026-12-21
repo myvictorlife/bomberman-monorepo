@@ -64,24 +64,24 @@ export function buildTiao(shop: Workshop): Figure3d {
   p.relax(p.arm(-1, 'down', { cloth: shirt, cuff: trim }), -1);
 
   const right = p.arm(1, 'hold', { cloth: shirt, cuff: trim });
-  p.fist(right, 1);
   const pliers = new THREE.Group();
-  pliers.position.set(0, 0.02, 0.05);
-  pliers.rotation.set(-0.12, 0, -0.15);
+  // Nearly shut, so both handles fit in one fist.
+  pliers.position.y = 0.07;
   for (const side of [-1, 1])
     pliers.add(
       kit.limb(
         red,
         [
-          [side * 0.075, -0.2, 0],
-          [side * 0.07, -0.02, 0],
-          [side * 0.05, 0.12, 0],
+          [side * 0.045, -0.3, 0],
+          [side * 0.033, -0.14, 0],
+          [side * 0.031, 0.04, 0],
+          [side * 0.04, 0.13, 0],
           [side * -0.01, 0.22, 0],
         ],
-        0.034,
+        0.03,
         12,
       ),
-      kit.ball(red, [side * 0.075, -0.2, 0], 0.034),
+      kit.ball(red, [side * 0.045, -0.3, 0], 0.03),
       kit.limb(
         steel,
         [
@@ -100,7 +100,7 @@ export function buildTiao(shop: Workshop): Figure3d {
     [0, 0.22, 0],
   );
   pliers.add(pin);
-  right.grip.add(pliers);
+  p.grasp(right, 1, 'along', [-0.12, -0.3, -0.25]).add(pliers);
 
   // The hard hat: dome, ridge and a brim all round, longer in front.
   p.scalp(({ z }) => -0.3 + Math.max(0, z) * 0.95, 0.05);

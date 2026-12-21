@@ -32,8 +32,9 @@ config file. Ordinary app-level additions are minor.
   every `CharacterId`. The match behind is played by the same models, lighter
   (`miniature`), walking, turning and riding the five mounts, 3D too
   (`ArenaWorld`'s `models`). `/play` and `/online` keep the paintings.
-  Closed hands are fists with a smooth back and folded fingers, idle ones hang
-  from a rounded wrist, and Staff carries the extinguisher by its handle.
+  Every hand is modelled in one piece (`hand.ts` over `sculpt.ts`): four fingers
+  and a thumb that grow out of the palm, with nails, darker in the folds. One
+  shape each for a handle, a cup, a flat thing, a thumbs up and an open hand.
 - `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a
   picture at the top of the page.
 

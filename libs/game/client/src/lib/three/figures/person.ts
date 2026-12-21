@@ -11,6 +11,14 @@ import {
   vec,
   Workshop,
 } from './kit';
+import {
+  graspingHand,
+  pinchingHand,
+  HANDLE,
+  openHand,
+  Thumb,
+  wrappingHand,
+} from './hand';
 
 const HEAD: Point = [0.8, 0.7, 0.7];
 /** Where the legs swing from. */
@@ -757,7 +765,7 @@ export class Person {
       // A glove: its rolled edge, where the bare arm goes in.
       const curve = new THREE.CatmullRomCurve3(way.map(vec));
       const edge = kit.mesh(
-        new THREE.TorusGeometry(0.1, 0.034, kit.cut(14), kit.cut(36, 14)),
+        new THREE.TorusGeometry(0.112, 0.03, kit.cut(14), kit.cut(36, 14)),
         hand,
       );
       edge.position.copy(curve.getPointAt(0.97));
@@ -773,201 +781,86 @@ export class Person {
     return hold;
   }
 
-  /** A finger, round at its tip. */
-  private finger(
-    on: THREE.Group,
-    points: readonly Point[],
-    thick: number,
-    skin: THREE.Material,
-  ): void {
-    const tip = points[points.length - 1] ?? [0, 0, 0];
-    on.add(
-      this.kit.limb(skin, points, (t) => thick * (1.06 - t * 0.12), 16),
-      this.kit.ball(skin, tip, thick * 0.94),
-    );
-  }
-
   /**
    * A hand around an upright thing `r` thick: the palm on its outer side, the
    * fingers across its front. Answers the thing's middle.
    */
-  wrap(
-    { grip }: Hold,
-    side: Side,
-    r: number,
-    skin: THREE.Material = this.skin,
-  ): THREE.Group {
+  wrap(hold: Hold, side: Side, r: number): THREE.Group {
+    const { hand, wrist } = this.turned(hold, side, [0, 0, 0]);
     const thing = new THREE.Group();
     thing.position.set(side * (0.03 - r * 0.85), 0.09, 0.07);
-    grip.add(thing);
-    thing.add(
-      this.kit.ball(
-        skin,
-        [side * (r + 0.02), -0.01, -0.02],
-        [0.085, 0.145, 0.125],
-      ),
-    );
-    for (const [y, reach] of [
-      [-0.095, 0.1],
-      [-0.002, -0.12],
-      [0.09, 0],
-    ] as const)
-      this.finger(
-        thing,
-        [
-          [side * (r + 0.035), y, 0.02],
-          [side * (r * 0.86 + 0.03), y, r * 0.62 + 0.03],
-          [side * r * 0.42, y, r + 0.026],
-          [side * r * reach, y, r + 0.03],
-        ],
-        0.049,
-        skin,
-      );
-    // The thumb goes round the back, over the top finger.
-    this.finger(
-      thing,
-      [
-        [side * (r + 0.02), 0.07, -0.05],
-        [side * r * 0.75, 0.13, -r * 0.8],
-        [side * r * 0.1, 0.14, -r - 0.03],
-      ],
-      0.05,
-      skin,
-    );
+    const [x, y, z] = vec(wrist).sub(thing.position).toArray();
+    thing.add(wrappingHand(this.kit, this.skin, side, r, [x, y, z]));
+    hand.add(thing);
     return thing;
   }
 
-  /**
-   * A hand with nothing to do, hanging from the wrist: a flat palm turned to
-   * the body, fingers side by side and a little bent, the thumb in front.
-   */
-  relax({ grip }: Hold, side: Side, skin: THREE.Material = this.skin): void {
-    // This palm takes the place of the round one every arm ends in.
+  /** A hand with nothing to do: palm to the thigh, the thumb in front. */
+  relax(hold: Hold, side: Side): void {
+    this.lay(hold, side, [-0.22, side * 0.95, side * 0.12]);
+  }
+
+  /** An open hand on the hip: its back to us, fingers in, thumb on top. */
+  akimbo(hold: Hold, side: Side, skin = this.skin): void {
+    this.lay(hold, side, [0, side * 0.5, side * -1.15], skin);
+  }
+
+  private lay(hold: Hold, side: Side, turn: Point, skin = this.skin): void {
+    const { hand, wrist } = this.turned(hold, side, turn);
+    hand.add(openHand(this.kit, skin, side, wrist, skin === this.skin));
+  }
+
+  /** Where a hand goes, turned, and where the arm comes in as it sees it. */
+  private turned({ grip }: Hold, side: Side, turn: Point) {
+    // The hand takes the place of the round one every arm ends in.
     grip.clear();
+    const { reach } = this.arms.find((arm) => arm.hold.grip === grip) ?? {
+      reach: 'hold' as const,
+    };
+    const { path, hand: end } = REACH[reach];
+    const last = path[path.length - 1] ?? end;
     const hand = new THREE.Group();
-    hand.rotation.set(-0.12, side * -0.5, side * 0.1);
+    hand.rotation.set(...turn);
     grip.add(hand);
-    hand.add(
-      this.kit.ball(skin, [0, 0.035, -0.02], [0.095, 0.11, 0.085]),
-      this.kit.ball(skin, [0, -0.055, 0], [0.128, 0.13, 0.078]),
-    );
-    // From the little finger, on the outside, to the index.
-    for (const [x, long] of [
-      [0.078, 0.255],
-      [0, 0.29],
-      [-0.078, 0.27],
-    ] as const)
-      this.finger(
-        hand,
-        [
-          [side * x * 0.8, -0.07, 0.005],
-          [side * x, -0.16, 0.018],
-          [side * x * 0.97, -long * 0.83, 0.026],
-          [side * x * 0.9, -long, 0.012],
-        ],
-        0.046,
-        skin,
-      );
-    this.finger(
-      hand,
-      [
-        [side * -0.06, 0.0, 0.02],
-        [side * -0.125, -0.06, 0.05],
-        [side * -0.145, -0.135, 0.062],
-      ],
-      0.045,
-      skin,
-    );
+    const wrist = new THREE.Vector3(
+      (last[0] - end[0]) * side,
+      last[1] - end[1],
+      last[2] - end[2],
+    ).applyQuaternion(hand.quaternion.clone().invert());
+    return { hand, wrist: wrist.toArray() };
   }
 
   /**
-   * A closed hand: a smooth back on the outer side, short fingers folded in on
-   * the inner one, the thumb over them, or raised with `up`. It closes on
-   * something upright; turn what it answers to close it on anything else.
+   * A hand closed on a handle. Answers the handle's middle, turned like the
+   * hand: what is put there stands along its y.
    */
-  fist(
-    { grip }: Hold,
+  grasp(
+    hold: Hold,
     side: Side,
-    skin: THREE.Material = this.skin,
-    up = false,
+    thumb: Thumb,
+    turn: Point = [0, 0, 0],
   ): THREE.Group {
-    // This hand takes the place of the round one every arm ends in.
-    grip.clear();
-    const hand = new THREE.Group();
-    grip.add(hand);
-    hand.add(
-      this.kit.ball(skin, [side * 0.015, 0, 0.015], [0.142, 0.138, 0.138]),
-    );
-    for (const [y, out] of [
-      [-0.078, -0.01],
-      [0, 0.004],
-      [0.077, -0.006],
-    ] as const)
-      this.finger(
-        hand,
-        [
-          [side * 0.05, y * 0.9, 0.095 + out],
-          [side * -0.02, y, 0.132 + out],
-          [side * -0.09, y, 0.108 + out],
-          [side * -0.112, y, 0.045],
-        ],
-        0.045,
-        skin,
-      );
-    this.finger(
-      hand,
-      up
-        ? [
-            [side * -0.04, 0.08, -0.01],
-            [side * -0.055, 0.2, 0.01],
-            [side * -0.035, 0.29, -0.01],
-          ]
-        : [
-            [side * -0.03, 0.095, 0.03],
-            [side * -0.06, 0.112, 0.105],
-            [side * -0.05, 0.05, 0.166],
-          ],
-      up ? 0.056 : 0.045,
-      skin,
-    );
-    return hand;
+    const { hand, wrist } = this.turned(hold, side, turn);
+    const handle = new THREE.Group();
+    handle.position.set(...HANDLE);
+    hand.add(graspingHand(this.kit, this.skin, side, thumb, wrist), handle);
+    return handle;
   }
 
   /** Fingertips over the edges of a flat thing `half` wide; answers its middle. */
-  pinch({ grip }: Hold, side: Side, half: number): THREE.Group {
-    const { skin } = this;
-    const thing = new THREE.Group();
-    thing.position.set(0, 0.13, 0.13);
-    thing.rotation.x = -0.25;
-    grip.add(thing);
+  pinch(hold: Hold, side: Side, half: number): THREE.Group {
+    const { hand: thing, wrist } = this.turned(hold, side, [-0.25, 0, 0]);
+    const middle = new THREE.Vector3(0, 0.18, 0.14);
+    thing.position.copy(middle);
+    const [x, y, z] = middle
+      .applyQuaternion(thing.quaternion.clone().invert())
+      .toArray();
     thing.add(
-      this.kit.ball(
-        skin,
-        [side * half * 0.45, -0.1, -0.075],
-        [half * 0.6 + 0.05, 0.14, 0.07],
-      ),
-    );
-    for (const y of [-0.13, -0.035, 0.06])
-      this.finger(
-        thing,
-        [
-          [side * half * 0.5, y - 0.03, -0.07],
-          [side * (half + 0.045), y, -0.035],
-          [side * (half + 0.03), y, 0.045],
-          [side * (half - 0.04), y, 0.06],
-        ],
-        0.045,
-        skin,
-      );
-    this.finger(
-      thing,
-      [
-        [side * -half * 0.3, -0.17, -0.06],
-        [side * (-half - 0.04), -0.15, 0.01],
-        [side * (-half + 0.05), -0.07, 0.065],
-      ],
-      0.05,
-      skin,
+      pinchingHand(this.kit, this.skin, side, half, [
+        wrist[0] - x,
+        wrist[1] - y,
+        wrist[2] - z,
+      ]),
     );
     return thing;
   }
