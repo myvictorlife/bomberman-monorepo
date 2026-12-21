@@ -30,6 +30,8 @@ config file. Ordinary app-level additions are minor.
   Each one is a small file over a shared body
   (`libs/game/client/src/lib/three/figures`), and `FIGURES` requires one for
   every `CharacterId`. The arena keeps the paintings.
+  Closed hands are fists with a smooth back and folded fingers, idle ones hang
+  from a rounded wrist, and Staff carries the extinguisher by its handle.
 - `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a
   picture at the top of the page.
 

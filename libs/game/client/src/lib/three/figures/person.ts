@@ -691,7 +691,9 @@ export class Person {
     if (sleeve < 1)
       arm.add(
         kit.ball(sleeve ? cloth : this.skin, [0, 0, 0], sleeve ? 0.19 : 0.17),
-        kit.limb(this.skin, way, (t) => 0.15 - t * 0.025),
+        kit.limb(this.skin, way, (t) => 0.15 - t * 0.05),
+        // Rounds off the wrist, so the hand grows out of it without a step.
+        kit.ball(this.skin, way[way.length - 1] ?? [0, 0, 0], 0.1),
       );
     else arm.add(kit.ball(cloth, [0, 0, 0], 0.19));
     if (sleeve) {
@@ -722,6 +724,17 @@ export class Person {
     arm.add(wrist);
     if (reach !== 'pocket')
       wrist.add(kit.ball(hand, [0, 0, -0.03], [0.135, 0.13, 0.12]));
+    if (hand !== this.skin) {
+      // A glove: its rolled edge, where the bare arm goes in.
+      const curve = new THREE.CatmullRomCurve3(way.map(vec));
+      const edge = kit.mesh(new THREE.TorusGeometry(0.1, 0.034, 14, 36), hand);
+      edge.position.copy(curve.getPointAt(0.97));
+      edge.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 0, 1),
+        curve.getTangentAt(0.97),
+      );
+      arm.add(edge);
+    }
     const hold = { arm, grip: wrist };
     this.arms.push({ side, reach, hold });
     if (options.still) this.still.add(arm);
@@ -792,57 +805,85 @@ export class Person {
     return thing;
   }
 
-  /** A hand with nothing to do: fingers down, slightly curled. */
+  /**
+   * A hand with nothing to do, hanging from the wrist: a flat palm turned to
+   * the body, fingers side by side and a little bent, the thumb in front.
+   */
   relax({ grip }: Hold, side: Side, skin: THREE.Material = this.skin): void {
-    grip.add(this.kit.ball(skin, [0, -0.03, 0], [0.125, 0.13, 0.085]));
+    // This palm takes the place of the round one every arm ends in.
+    grip.clear();
+    const hand = new THREE.Group();
+    hand.rotation.set(-0.12, side * -0.5, side * 0.1);
+    grip.add(hand);
+    hand.add(
+      this.kit.ball(skin, [0, 0.035, -0.02], [0.095, 0.11, 0.085]),
+      this.kit.ball(skin, [0, -0.055, 0], [0.128, 0.13, 0.078]),
+    );
+    // From the little finger, on the outside, to the index.
     for (const [x, long] of [
-      [-0.075, 0.19],
-      [0, 0.215],
-      [0.075, 0.185],
+      [0.078, 0.255],
+      [0, 0.29],
+      [-0.078, 0.27],
     ] as const)
       this.finger(
-        grip,
+        hand,
         [
-          [x * 0.9, -0.08, 0.01],
-          [x * 1.05, -long * 0.8, 0.045],
-          [x * 0.95, -long, 0.1],
+          [side * x * 0.8, -0.07, 0.005],
+          [side * x, -0.16, 0.018],
+          [side * x * 0.97, -long * 0.83, 0.026],
+          [side * x * 0.9, -long, 0.012],
         ],
-        0.049,
+        0.046,
         skin,
       );
     this.finger(
-      grip,
+      hand,
       [
-        [side * -0.08, 0, 0.03],
-        [side * -0.155, -0.05, 0.075],
-        [side * -0.15, -0.115, 0.115],
+        [side * -0.06, 0.0, 0.02],
+        [side * -0.125, -0.06, 0.05],
+        [side * -0.145, -0.135, 0.062],
       ],
-      0.047,
+      0.045,
       skin,
     );
   }
 
-  /** A closed hand; `up` raises the thumb. */
+  /**
+   * A closed hand: a smooth back on the outer side, short fingers folded in on
+   * the inner one, the thumb over them, or raised with `up`. It closes on
+   * something upright; turn what it answers to close it on anything else.
+   */
   fist(
     { grip }: Hold,
     side: Side,
     skin: THREE.Material = this.skin,
     up = false,
-  ): void {
-    for (const y of [-0.09, 0.002, 0.092])
+  ): THREE.Group {
+    // This hand takes the place of the round one every arm ends in.
+    grip.clear();
+    const hand = new THREE.Group();
+    grip.add(hand);
+    hand.add(
+      this.kit.ball(skin, [side * 0.015, 0, 0.015], [0.142, 0.138, 0.138]),
+    );
+    for (const [y, out] of [
+      [-0.078, -0.01],
+      [0, 0.004],
+      [0.077, -0.006],
+    ] as const)
       this.finger(
-        grip,
+        hand,
         [
-          [side * 0.095, y, 0.0],
-          [side * 0.075, y, 0.1],
-          [side * -0.03, y, 0.122],
-          [side * -0.085, y, 0.075],
+          [side * 0.05, y * 0.9, 0.095 + out],
+          [side * -0.02, y, 0.132 + out],
+          [side * -0.09, y, 0.108 + out],
+          [side * -0.112, y, 0.045],
         ],
-        0.05,
+        0.045,
         skin,
       );
     this.finger(
-      grip,
+      hand,
       up
         ? [
             [side * -0.04, 0.08, -0.01],
@@ -850,13 +891,14 @@ export class Person {
             [side * -0.035, 0.29, -0.01],
           ]
         : [
-            [side * -0.1, 0.0, 0.0],
-            [side * -0.1, 0.06, 0.1],
-            [side * -0.01, 0.055, 0.172],
+            [side * -0.03, 0.095, 0.03],
+            [side * -0.06, 0.112, 0.105],
+            [side * -0.05, 0.05, 0.166],
           ],
-      up ? 0.056 : 0.046,
+      up ? 0.056 : 0.045,
       skin,
     );
+    return hand;
   }
 
   /** Fingertips over the edges of a flat thing `half` wide; answers its middle. */

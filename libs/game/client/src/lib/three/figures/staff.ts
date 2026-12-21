@@ -77,7 +77,8 @@ export function buildStaff(shop: Workshop): Figure3d {
     light.emissiveIntensity = Math.sin(t * 5) > 0.2 ? 0.9 : 0.05;
   });
 
-  p.fist(p.arm(-1, 'hip', { cloth: jacket, cuff: p.accent }), -1);
+  const hip = p.arm(-1, 'hip', { cloth: jacket, cuff: p.accent });
+  p.fist(hip, -1).rotation.z = -0.4;
 
   // The extinguisher, always at hand.
   const right = p.arm(1, 'down', {
@@ -85,9 +86,10 @@ export function buildStaff(shop: Workshop): Figure3d {
     cuff: p.accent,
     still: true,
   });
-  p.fist(right, 1);
+  // Closed on the handle from above, the fingers going under it.
+  p.fist(right, 1).rotation.x = Math.PI / 2;
   const tank = new THREE.Group();
-  tank.position.set(0.05, 0, 0.08);
+  tank.position.set(-0.02, -0.07, 0.02);
   tank.add(
     kit.turned(red, [
       [0.001, -0.56],
@@ -102,7 +104,18 @@ export function buildStaff(shop: Workshop): Figure3d {
       metal,
       [0, -0.05, 0],
     ),
-    kit.box(rubber, [0.09, 0.035, 0.26], [0, 0.02, 0.02], 0.015),
+    kit.limb(
+      rubber,
+      [
+        [0, -0.1, 0.03],
+        [0, -0.02, 0.16],
+        [0, 0.02, 0.2],
+        [0, 0.02, 0.1],
+        [0, 0.02, -0.18],
+      ],
+      0.03,
+      14,
+    ),
     kit.limb(
       rubber,
       [
