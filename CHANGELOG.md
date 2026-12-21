@@ -59,6 +59,11 @@ config file. Ordinary app-level additions are minor.
   `lib-arena-screen`), the same choice the matches read.
   `mountWhenNear` in `@libs/game-client` builds any of these scenes only when
   it is about to scroll into view.
+- **The 3D cast in the classic arena too.** The players and mounts of the flat
+  arena, versus and campaign, are photographs of their 3D models from the
+  arena's own angle, in every pose (`castPhotos`, `createCastPhotographer`),
+  put under the skin's same texture keys. A match waits up to 2.5 s for them;
+  where 3D cannot run the cartoons are drawn as before.
 - **The characters and mounts pages in 3D.** The stage, the eight poses and
   the lists are the models, breathing, walking and turning on the
   stage; the mounts' can be shown with or without its rider.

@@ -1,9 +1,23 @@
+import {
+  CharacterId,
+  MountId,
+  Player,
+  playerColor,
+  PlayerColorId,
+} from '@libs/game-core';
 import type * as Phaser from 'phaser';
 import { MOUNT_IDS, TEXTURE } from '../texture-keys';
-import { TEAM_COLORS } from '../../characters/cartoon/ink';
+import { colorSlot, TEAM_COLORS } from '../../characters/cartoon/ink';
 import { ArenaSkin } from '../skin';
+import {
+  canPhotographCast,
+  CastLook,
+  castPhotos,
+  castPhotosNow,
+} from './cast-photos';
 import { HD_TILE } from './hd-palette';
 import {
+  OUTSIDER_TEAM_SLOT,
   paintCharacterTextures,
   paintHdTextures,
   paintMountTextures,
@@ -23,7 +37,8 @@ export const HD_RESOLUTION = Math.min(
 
 /**
  * The default skin: 64 px vector-style arena painted at runtime, with the
- * cartoon cast (see `characters/cartoon`) as the players. The arena art is
+ * cast as the players: photographs of their 3D models (`cast-photos`), or the
+ * cartoons (`characters/cartoon`) where 3D cannot run. The arena art is
  * still placeholder — the final sprites replace it through the same
  * {@link ArenaSkin} contract.
  */
@@ -46,41 +61,83 @@ export const hdSkin: ArenaSkin = {
     for (const [key, canvas] of textures) {
       if (!scene.textures.exists(key)) scene.textures.addCanvas(key, canvas);
     }
+    // Whoever was not photographed in time for the start changes as soon as they are.
+    characters.forEach((characterId, slot) => {
+      const color = colors?.[slot];
+      const look = {
+        characterId,
+        team: teamOf(slot, color),
+        resolution: HD_RESOLUTION,
+      };
+      whenPhotographed(scene, `${slot}:`, look, () =>
+        addOrRepaint(
+          scene,
+          paintCharacterTextures(
+            document,
+            characterId,
+            slot,
+            undefined,
+            color,
+            HD_RESOLUTION,
+          ),
+        ),
+      );
+    });
   },
   loadCharacter(scene, characterId, slot, color) {
-    addOrRepaint(
-      scene,
-      paintCharacterTextures(
-        document,
-        characterId,
-        slot,
-        undefined,
-        color,
-        HD_RESOLUTION,
-      ),
-    );
-    // The slot's mounts already painted change look with it.
-    if (slot === 'outsider') return;
-    for (const mountId of MOUNT_IDS) {
-      if (
-        !scene.textures.exists(TEXTURE.playerMounted(slot, mountId, 'down', 0))
-      )
-        continue;
+    const paint = () => {
       addOrRepaint(
         scene,
-        paintMountTextures(
+        paintCharacterTextures(
           document,
           characterId,
           slot,
-          mountId,
           undefined,
           color,
           HD_RESOLUTION,
         ),
       );
-    }
+    };
+    paint();
+    const team = slot === 'outsider' ? OUTSIDER_TEAM_SLOT : teamOf(slot, color);
+    whenPhotographed(
+      scene,
+      `${slot}:${slot === 'outsider' ? characterId : ''}`,
+      {
+        characterId,
+        team,
+        resolution: HD_RESOLUTION,
+      },
+      paint,
+    );
+    // The slot's mounts already painted change look with it.
+    if (slot === 'outsider') return;
+    for (const mountId of MOUNT_IDS)
+      if (
+        scene.textures.exists(TEXTURE.playerMounted(slot, mountId, 'down', 0))
+      )
+        paintMount(scene, characterId, slot, mountId, color);
   },
   loadMount(scene, characterId, slot, mountId, color) {
+    paintMount(scene, characterId, slot, mountId, color);
+  },
+};
+
+const teamOf = (slot: number, color?: PlayerColorId) =>
+  color ? colorSlot(color) : slot;
+
+/**
+ * A slot on a mount. Until its photographs are taken, a moment, the arena
+ * shows the rider on foot; where there are none, the mount is drawn.
+ */
+function paintMount(
+  scene: Phaser.Scene,
+  characterId: CharacterId,
+  slot: number,
+  mountId: MountId,
+  color?: PlayerColorId,
+): void {
+  const paint = () =>
     addOrRepaint(
       scene,
       paintMountTextures(
@@ -93,8 +150,35 @@ export const hdSkin: ArenaSkin = {
         HD_RESOLUTION,
       ),
     );
-  },
-};
+  const look = {
+    characterId,
+    team: teamOf(slot, color),
+    mountId,
+    resolution: HD_RESOLUTION,
+  };
+  if (castPhotosNow(look) || !canPhotographCast()) paint();
+  else whenPhotographed(scene, `${slot}:${mountId}`, look, paint);
+}
+
+/** What each texture set of a scene is waiting to become: the last look asked for wins. */
+const awaited = new WeakMap<Phaser.Scene, Map<string, CastLook>>();
+
+/** Paints again once `look` is photographed, unless it changed or the arena closed. */
+function whenPhotographed(
+  scene: Phaser.Scene,
+  place: string,
+  look: CastLook,
+  paint: () => void,
+): void {
+  const places = awaited.get(scene) ?? new Map<string, CastLook>();
+  awaited.set(scene, places);
+  places.set(place, look);
+  if (castPhotosNow(look)) return;
+  void castPhotos(look).then(() => {
+    // Without photographs too: a mount still has to be drawn.
+    if (places.get(place) === look && scene.sys?.game?.isRunning) paint();
+  });
+}
 
 /** Registers each canvas, or repaints a texture already drawn in place, so every sprite using it changes look. */
 function addOrRepaint(
@@ -120,4 +204,23 @@ function addOrRepaint(
     ctx.drawImage(canvas, 0, 0);
     existing.refresh();
   }
+}
+
+/** The most a match waits for its players' photographs before starting without. */
+const PATIENCE = 2500;
+
+/** Has everyone at the start photographed before the arena opens. */
+export async function prepareCast(players: readonly Player[]): Promise<void> {
+  await Promise.race([
+    Promise.all(
+      players.map((player) =>
+        castPhotos({
+          characterId: player.characterId,
+          team: colorSlot(playerColor(player)),
+          resolution: HD_RESOLUTION,
+        }),
+      ),
+    ),
+    new Promise((resolve) => setTimeout(resolve, PATIENCE)),
+  ]);
 }

@@ -27,6 +27,7 @@ import {
   POWER_UP_KINDS,
   TEXTURE,
 } from '../texture-keys';
+import { castPhotosNow, photoKey, stampPhoto } from './cast-photos';
 import { EGG_STAGES, paintEgg } from './egg';
 import { relief, SOLID_TILES } from './themes/theme';
 import {
@@ -86,7 +87,7 @@ export function paintHdTextures(
 }
 
 /** The team colour of someone on the border: the charcoal suit, no team's own. */
-const OUTSIDER_TEAM_SLOT = 1;
+export const OUTSIDER_TEAM_SLOT = 1;
 
 /**
  * One character's frames: a player slot's textures (standing, walking,
@@ -107,11 +108,18 @@ export function paintCharacterTextures(
   const paint = painter(doc, textures, resolution);
   if (slot === 'outsider') {
     const id = characterId ?? DEFAULT_CHARACTER_ID;
+    const photos = castPhotosNow({
+      characterId: id,
+      team: OUTSIDER_TEAM_SLOT,
+      resolution,
+    });
     for (const facing of FACINGS) {
       for (let f = 0; f < PLAYER_FRAMES; f++) {
         paint(
           TEXTURE.outsider(id, facing, f),
           (ctx) => {
+            const photo = photos?.get(photoKey(facing, f));
+            if (photo) return stampPhoto(ctx, photo);
             paintCartoonCharacter(ctx, {
               characterId: id,
               facing,
@@ -131,6 +139,8 @@ export function paintCharacterTextures(
   const colors = HD_PLAYER_COLORS[
     team % HD_PLAYER_COLORS.length
   ] as HdPlayerColors;
+  const photos =
+    characterId && castPhotosNow({ characterId, team, resolution });
   for (const facing of FACINGS) {
     for (let f = 0; f < PLAYER_FRAMES; f++) {
       paint(
@@ -140,6 +150,8 @@ export function paintCharacterTextures(
             paintHdPlayer(ctx, colors, facing, f);
             return;
           }
+          const photo = photos && photos.get(photoKey(facing, f));
+          if (photo) return stampPhoto(ctx, photo);
           paintCartoonCharacter(ctx, {
             characterId,
             facing,
@@ -172,6 +184,8 @@ export function paintMountTextures(
 ): Map<string, HTMLCanvasElement> {
   const paint = painter(doc, textures, resolution);
   const team = color ? colorSlot(color) : slot;
+  const id = characterId ?? DEFAULT_CHARACTER_ID;
+  const photos = castPhotosNow({ characterId: id, team, mountId, resolution });
   for (const facing of FACINGS) {
     for (let f = 0; f < PLAYER_FRAMES; f++) {
       const key = TEXTURE.playerMounted(slot, mountId, facing, f);
@@ -187,8 +201,10 @@ export function paintMountTextures(
       paint(
         key,
         (ctx) => {
+          const photo = photos?.get(photoKey(facing, f));
+          if (photo) return stampPhoto(ctx, photo);
           paintCartoonCharacter(ctx, {
-            characterId: characterId ?? DEFAULT_CHARACTER_ID,
+            characterId: id,
             facing,
             frame: f,
             slot: team,

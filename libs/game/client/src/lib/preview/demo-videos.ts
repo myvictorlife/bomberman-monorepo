@@ -1,4 +1,5 @@
 import { TICK_RATE } from '@libs/game-core';
+import { dressPreviewCast } from './arena-preview';
 import { demoScene, ModeDemo } from './demo-scenes';
 import { FramePainter, paintRankingDemo } from './frame-painter';
 
@@ -52,6 +53,8 @@ export class DemoVideos {
       this.videos.push(video);
       this.observer?.observe(canvas);
     }
+    const [first] = this.videos;
+    if (first) dressPreviewCast(first.canvas.ownerDocument);
     if (this.still) {
       for (const video of this.videos) this.paintStill(video);
       return;

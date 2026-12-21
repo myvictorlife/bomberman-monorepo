@@ -5,14 +5,14 @@ import { Music } from '../audio/music';
 import { Sfx } from '../audio/sfx';
 import { Voice } from '../audio/voice';
 import { LocalSession } from '../session/local-session';
-import { hdSkin } from '../skins/hd/hd-skin';
+import { hdSkin, prepareCast } from '../skins/hd/hd-skin';
 import { ArenaScene } from './arena-scene';
 
 /** Only reached through `mountArena`'s dynamic import — Phaser stays out of every other chunk. */
-export function createArenaGame(
+export async function createArenaGame(
   host: HTMLElement,
   options: ArenaOptions,
-): ArenaHandle {
+): Promise<ArenaHandle> {
   const skin = options.skin ?? hdSkin;
   const sfx = new Sfx();
   sfx.muted = options.muted ?? false;
@@ -32,6 +32,7 @@ export function createArenaGame(
         options.bots,
       );
   const session = options.session ?? (local as LocalSession);
+  if (skin === hdSkin) await prepareCast(session.state.players);
   const scene = new ArenaScene({
     session,
     controls: options.controls,

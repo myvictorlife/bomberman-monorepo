@@ -10,6 +10,7 @@ import {
 } from '@libs/game-core';
 import { HD_TILE } from '../skins/hd/hd-palette';
 import { paintHdTextures } from '../skins/hd/hd-painter';
+import { castPhotos, photoKey } from '../skins/hd/cast-photos';
 import { paintEgg } from '../skins/hd/egg';
 import {
   PIZZAIOLO_TEXTURE,
@@ -17,7 +18,12 @@ import {
   tileTextureKey,
   tileVariantKey,
 } from '../skins/hd/themes';
-import { TEXTURE } from '../skins/texture-keys';
+import {
+  FACINGS,
+  PLAYER_FRAMES,
+  PLAYER_SLOTS,
+  TEXTURE,
+} from '../skins/texture-keys';
 
 /**
  * Still pictures of the game for pages around it (the title screen, the
@@ -33,6 +39,32 @@ function textures(doc: Document): Map<string, HTMLCanvasElement> {
     CHARACTERS.map((c) => c.id),
   );
   return cache;
+}
+
+/** The photographs the previews' players are waiting for, or already wear. */
+let dressing: Promise<unknown> | null = null;
+
+/**
+ * Has the previews' players photographed from their 3D models, as the arena's
+ * are. The drawings stay up until then, and for good where 3D cannot run.
+ */
+export function dressPreviewCast(doc: Document): void {
+  const base = textures(doc);
+  dressing ??= Promise.all(
+    CHARACTERS.slice(0, PLAYER_SLOTS).map(async ({ id }, slot) => {
+      const photos = await castPhotos({
+        characterId: id,
+        team: slot,
+        resolution: 1,
+      });
+      if (!photos) return;
+      for (const facing of FACINGS)
+        for (let frame = 0; frame < PLAYER_FRAMES; frame++) {
+          const photo = photos.get(photoKey(facing, frame));
+          if (photo) base.set(TEXTURE.player(slot, facing, frame), photo);
+        }
+    }),
+  );
 }
 
 /** One cell with a flame in the preview — a staged mid-match moment. */
