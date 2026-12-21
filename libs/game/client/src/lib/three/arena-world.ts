@@ -19,6 +19,7 @@ import {
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -96,7 +97,6 @@ export interface FigurePose {
   frame: number;
   team: number;
   mountId?: MountId | null;
-  pixels?: number;
 }
 
 export interface WorldOptions {
@@ -428,8 +428,8 @@ export class ArenaWorld {
   /** A character's painting, once per pose. */
   figureTexture(pose: FigurePose): THREE.Texture {
     const mountId = pose.mountId ?? null;
-    const pixels = pose.pixels ?? FIGURE_PIXELS;
-    const key = `figure:${pose.characterId}:${pose.facing}:${pose.frame}:${pose.team}:${mountId}:${pixels}`;
+    const pixels = FIGURE_PIXELS;
+    const key = `figure:${pose.characterId}:${pose.facing}:${pose.frame}:${pose.team}:${mountId}`;
     return this.texture(key, () => {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = pixels;
@@ -526,6 +526,16 @@ export class ArenaWorld {
         roughness: 0.75,
       }),
     );
+  }
+
+  /** A soft-lit room for glossy things to reflect. */
+  roomReflection(): THREE.Texture {
+    const maker = new THREE.PMREMGenerator(this.gl);
+    const room = new RoomEnvironment();
+    const { texture } = this.own(maker.fromScene(room, 0.04));
+    room.dispose();
+    maker.dispose();
+    return texture;
   }
 
   own<T extends { dispose(): void }>(thing: T): T {

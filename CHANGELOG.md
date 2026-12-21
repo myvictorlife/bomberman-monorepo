@@ -24,6 +24,12 @@ config file. Ordinary app-level additions are minor.
   settings page switch between the 3D arena and the flat one from above;
   `@libs/view-settings` remembers it and `mountArena` takes it as `view`.
   Online the picture changes mid-round; in `/play` it starts a new match.
+- **The whole cast in 3D on the home.** The character up front is now a model
+  built in code instead of its painting blown up: lit by the scene, casting a
+  shadow, breathing, blinking, following the pointer and cheering when picked.
+  Each one is a small file over a shared body
+  (`libs/game/client/src/lib/three/figures`), and `FIGURES` requires one for
+  every `CharacterId`. The arena keeps the paintings.
 - `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a
   picture at the top of the page.
 

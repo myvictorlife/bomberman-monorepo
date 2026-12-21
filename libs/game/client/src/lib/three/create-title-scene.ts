@@ -1,10 +1,11 @@
 import { CharacterId, CHARACTERS } from '@libs/game-core';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { FRAME_CHEER } from '../characters/cartoon/ink';
 import { LocalSession } from '../session/local-session';
 import type { TitleScene } from '../mount-title-scene';
 import { ArenaWorld } from './arena-world';
+import { FIGURES } from './figures/figures';
+import type { Figure3d } from './figures/kit';
 
 /** Ticks played before the curtain rises, so the first frame is mid-match. */
 const HEAD_START_MS = 8500;
@@ -12,8 +13,6 @@ const HEAD_START_MS = 8500;
 const RESULT_MS = 2000;
 /** How long the character cheers when picked, in ms. */
 const CHEER_MS = 700;
-/** Pixels the character up front is painted at. */
-const STAR_PIXELS = 1024;
 /** Narrower than this, width over height, the character stands in the middle. */
 const UPRIGHT = 0.9;
 
@@ -64,22 +63,46 @@ export function createTitleScene(
   );
   crate.castShadow = crate.receiveShadow = true;
   crate.rotation.y = 0.16;
-  const star = new THREE.Mesh(
-    world.own(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)),
-    world.own(
-      new THREE.MeshBasicMaterial({
-        color: '#d6d2cc',
-        transparent: true,
-        alphaTest: 0.02,
-      }),
-    ),
-  );
   const bomb = world.makeBomb();
   bomb.group.scale.setScalar(1.9);
-  const fireLight = new THREE.PointLight('#ff8a3c', 34, 13, 1.8);
+  const fireLight = new THREE.PointLight('#ff8a3c', 9, 13, 1.8);
   const backLight = new THREE.PointLight('#ff6a24', 170, 20, 1.7);
   backLight.position.set(3, 3.5, -10.5);
-  world.scene.add(crate, star, fireLight, backLight, stacks(world, wood));
+  world.scene.add(crate, fireLight, backLight, stacks(world, wood));
+
+  const stand = new THREE.Group();
+  // Built the first time each is picked, then kept.
+  const bodies = new Map<CharacterId, Figure3d>();
+  const environment = world.roomReflection();
+  const bodyOf = (id: CharacterId): Figure3d => {
+    let body = bodies.get(id);
+    if (!body) {
+      body = FIGURES[id]({ own: (thing) => world.own(thing), environment });
+      stand.add(body.group);
+      bodies.set(id, body);
+    }
+    return body;
+  };
+  const keyLight = new THREE.SpotLight('#ffe9d2', 9, 14, 0.42, 0.8, 1.4);
+  world.scene.add(stand, keyLight, keyLight.target);
+
+  // Where the pointer is from the character's face: that is where it looks.
+  const face = new THREE.Vector3();
+  const pointer = { x: 0, y: 0 };
+  const listening = new AbortController();
+  addEventListener(
+    'pointermove',
+    (event) => {
+      if (calm || event.pointerType === 'touch') return;
+      const box = host.getBoundingClientRect();
+      stand.getWorldPosition(face).setY(3.1).project(world.camera);
+      const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+      const y = 1 - ((event.clientY - box.top) / box.height) * 2;
+      pointer.x = THREE.MathUtils.clamp((x - face.x) * 1.1, -1, 1);
+      pointer.y = THREE.MathUtils.clamp((y - face.y) * 1.1, -1, 1);
+    },
+    { signal: listening.signal, passive: true },
+  );
 
   let chosen = characterId;
   let cheerUntil = 0;
@@ -90,8 +113,13 @@ export function createTitleScene(
     upright = aspect < UPRIGHT;
     const x = upright ? 0.9 : Math.max(1.2, Math.min(3.05, aspect * 2 - 1.3));
     const z = upright ? 7.3 : 7.6;
-    crate.position.set(x, 0.25, z);
-    star.position.set(x - 0.1, 0.99, z + 0.35);
+    crate.position.set(x, upright ? 0.25 : 0.77, z);
+    stand.position.set(x - (upright ? 0.1 : 0.3), upright ? 1 : 1.52, z + 0.1);
+    stand.scale.setScalar(upright ? 1 : 0.92);
+    // Turned to whoever is reading the page.
+    stand.rotation.y = upright ? 0 : -0.34;
+    keyLight.position.set(x - 4, 6.2, z + 6);
+    keyLight.target.position.set(x, 2.4, z);
     bomb.group.position.set(x + 2.2, 0, z - 0.1);
     fireLight.position.set(x + 2.3, 2.9, z + 1.6);
   };
@@ -123,23 +151,18 @@ export function createTitleScene(
     }
     world.look(eye, target, dt);
 
-    const map = world.figureTexture({
-      characterId: chosen,
-      facing: 'down',
-      frame: now < cheerUntil && !calm ? FRAME_CHEER : 0,
-      team: 0,
-      pixels: STAR_PIXELS,
+    const body = bodyOf(chosen);
+    for (const other of bodies.values()) other.group.visible = other === body;
+    const left = calm ? 0 : Math.max(0, cheerUntil - now) / CHEER_MS;
+    body.update(t, dt, {
+      look: pointer,
+      cheer: Math.sin(Math.min(1, left) * Math.PI),
+      calm,
     });
-    if (star.material.map !== map) {
-      star.material.needsUpdate = !star.material.map;
-      star.material.map = map;
-    }
-    const breath = calm ? 0 : Math.sin(t * 3.4) * 0.012;
-    star.scale.set(3.1, 3.1 * (1 + breath), 1);
     world.burnFuse(bomb, 1000, t);
     if (!calm) {
       const { x, z } = bomb.group.position;
-      fireLight.intensity = 34 + Math.sin(t * 27) * 4 + Math.sin(t * 13) * 3;
+      fireLight.intensity = 9 + Math.sin(t * 27) * 1.6 + Math.sin(t * 13);
       if (Math.random() < 0.5) world.ember(x + 0.53, 1.9, z, 1.4, 0.5);
       if (Math.random() < 0.35)
         world.ember(
@@ -187,6 +210,7 @@ export function createTitleScene(
     },
     destroy: () => {
       cancelAnimationFrame(raf);
+      listening.abort();
       sized.disconnect();
       seen.disconnect();
       world.dispose();
