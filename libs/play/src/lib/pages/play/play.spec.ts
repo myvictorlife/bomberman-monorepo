@@ -13,7 +13,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { PlayStore } from '../../+state/play.store';
-import { ARENA_LAUNCHER } from '../../services/arena-launcher';
+import { ARENA_3D, ARENA_LAUNCHER } from '../../services/arena-launcher';
 import { keyboardControls, matchFromQuery, localPlayers, Play } from './play';
 
 class StubTranslateLoader implements TranslateLoader {
@@ -169,7 +169,10 @@ describe('Play', () => {
     localStorage.clear();
     launcher = new FakeLauncher();
     spectator = createComponent({
-      providers: [{ provide: ARENA_LAUNCHER, useValue: launcher.launch }],
+      providers: [
+        { provide: ARENA_LAUNCHER, useValue: launcher.launch },
+        { provide: ARENA_3D, useValue: true },
+      ],
     });
     spectator.detectChanges();
   });
@@ -272,6 +275,28 @@ describe('Play', () => {
     // Anything else is ignored.
     spectator.component.setKeyScheme('joystick');
     expect(spectator.component.keyScheme()).toBe('arrows');
+  });
+
+  it('starts over in the other view when asked, and remembers it', async () => {
+    await settle();
+    await launcher.succeed();
+    await settle();
+    expect(launcher.options?.view).toBe('2d');
+    expect(spectator.query('[data-testid="play-setup-view"]')).toExist();
+
+    spectator.component.enterGame();
+    spectator.detectChanges();
+    spectator.click('[data-testid="play-view"]');
+    await settle();
+    expect(launcher.handle.destroy).toHaveBeenCalledTimes(1);
+    expect(launcher.options?.view).toBe('3d');
+    expect(localStorage.getItem('detona-view')).toBe('3d');
+
+    // The view already on screen is not a new match.
+    await launcher.succeed();
+    await settle();
+    spectator.component.setView('3d');
+    expect(launcher.handle.destroy).toHaveBeenCalledTimes(1);
   });
 
   it('tells analytics when a match starts and when each round ends', async () => {

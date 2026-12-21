@@ -73,6 +73,16 @@
         (valueChange)="setLevel($event)"
       />
     </div>
+    } @if (canChooseView) {
+    <div class="play__setup-field" data-testid="play-setup-view">
+      <span class="play__setup-label">{{ 'PLAY.SETUP_VIEW' | translate }}</span>
+      <lib-segmented-control
+        [options]="viewOptions"
+        [value]="view()"
+        [label]="'PLAY.SETUP_VIEW' | translate"
+        (valueChange)="setView($event)"
+      />
+    </div>
     } @if (!touch()) {
     <div class="play__setup-field" data-testid="play-setup-keys">
       <span class="play__setup-label">{{ 'PLAY.SETUP_KEYS' | translate }}</span>
@@ -199,7 +209,18 @@
     }
 
     <div class="play__stage-buttons">
-      @if (game() && touch() && portrait()) {
+      @if (game() && canChooseView) {
+      <button
+        type="button"
+        class="play__stage-button play__stage-button--text"
+        [attr.aria-label]="(view() === '3d' ? 'PLAY.TO_2D' : 'PLAY.TO_3D') | translate"
+        [title]="(view() === '3d' ? 'PLAY.TO_2D' : 'PLAY.TO_3D') | translate"
+        (click)="setView(view() === '3d' ? '2d' : '3d')"
+        data-testid="play-view"
+      >
+        <span aria-hidden="true">{{ view() === '3d' ? '2D' : '3D' }}</span>
+      </button>
+      } @if (game() && touch() && portrait()) {
       <button
         type="button"
         class="play__stage-button"

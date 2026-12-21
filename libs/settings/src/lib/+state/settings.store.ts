@@ -5,6 +5,7 @@ import { ControlsSettingsService, KeyScheme } from '@libs/controls-settings';
 import { Language } from '@libs/entity';
 import { ThemePreference, ThemeService } from '@libs/theme';
 import { UpdateLanguageService } from '@libs/translation';
+import { ArenaView, ViewSettingsService } from '@libs/view-settings';
 import {
   patchState,
   signalStore,
@@ -47,6 +48,7 @@ export const SettingsStore = signalStore(
       language = inject(UpdateLanguageService),
       audio = inject(AudioSettingsService),
       controls = inject(ControlsSettingsService),
+      views = inject(ViewSettingsService),
     ) => ({
       themePreference: computed(() => theme.preference()),
       isDarkActive: computed(() => theme.isDark()),
@@ -56,6 +58,8 @@ export const SettingsStore = signalStore(
       sfx: computed(() => audio.sfx()),
       // The keyboard hand lives in ControlsSettingsService, shared with the play page.
       keyScheme: computed(() => controls.scheme()),
+      // The arena's view lives in ViewSettingsService, shared with /play and /online.
+      arenaView: computed(() => views.view()),
     }),
   ),
 
@@ -66,6 +70,7 @@ export const SettingsStore = signalStore(
       language = inject(UpdateLanguageService),
       audio = inject(AudioSettingsService),
       controls = inject(ControlsSettingsService),
+      views = inject(ViewSettingsService),
       document = inject(DOCUMENT),
     ) => {
       const applyReduceMotion = (enabled: boolean): void => {
@@ -91,6 +96,10 @@ export const SettingsStore = signalStore(
 
         setKeyScheme(scheme: KeyScheme): void {
           controls.setScheme(scheme);
+        },
+
+        setArenaView(view: ArenaView): void {
+          views.setView(view);
         },
 
         setReduceMotion(enabled: boolean): void {

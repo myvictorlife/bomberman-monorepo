@@ -4,6 +4,7 @@ import { ControlsSettingsService } from '@libs/controls-settings';
 import { Language } from '@libs/entity';
 import { ThemeService } from '@libs/theme';
 import { UpdateLanguageService } from '@libs/translation';
+import { ViewSettingsService } from '@libs/view-settings';
 import type { Mocked } from 'vitest';
 import { REDUCE_MOTION_STORAGE_KEY, SettingsStore } from './settings.store';
 
@@ -77,6 +78,14 @@ describe('SettingsStore', () => {
     store.setKeyScheme('arrows');
     expect(controls.scheme()).toBe('arrows');
     expect(store.keyScheme()).toBe('arrows');
+  });
+
+  it('reads and forwards the arena view through ViewSettingsService', () => {
+    const store = createStore();
+    expect(store.arenaView()).toBe('2d');
+    store.setArenaView('3d');
+    expect(TestBed.inject(ViewSettingsService).view()).toBe('3d');
+    expect(store.arenaView()).toBe('3d');
   });
 
   it('forwards a language change to UpdateLanguageService', () => {

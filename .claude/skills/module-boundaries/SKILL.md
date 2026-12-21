@@ -39,27 +39,28 @@ The `scope:` prefix is mandatory. It is what connects the `project.json` tag to 
 
 ## Current projects and their tags
 
-| Project            | Path                             | `project.json` tag             | Can depend on                                                                                              |
-| ------------------ | -------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| demo-app           | `apps/demo-app`                  | `scope:demo-app`               | everything below                                                                                           |
-| environment        | `libs/environment`               | `scope:environment-lib`        | _(nothing)_                                                                                                |
-| entity             | `libs/shared/entity`             | `scope:entity-lib`             | _(nothing)_                                                                                                |
-| theme              | `libs/theme`                     | `scope:theme-lib`              | _(nothing)_                                                                                                |
-| analytics          | `libs/shared/analytics`          | `scope:analytics-lib`          | _(nothing)_                                                                                                |
-| analytics-firebase | `libs/shared/analytics-firebase` | `scope:analytics-firebase-lib` | analytics-lib, environment-lib                                                                             |
-| translation        | `libs/shared/translation`        | `scope:translate`              | entity-lib, environment-lib                                                                                |
-| ui                 | `libs/shared/ui`                 | `scope:ui-lib`                 | analytics-lib, entity-lib, environment-lib, theme-lib, translate                                           |
-| profile            | `libs/profile`                   | `scope:profile`                | entity-lib, environment-lib                                                                                |
-| settings           | `libs/settings`                  | `scope:settings`               | audio-settings, controls-settings, entity-lib, environment-lib, theme-lib, translate, ui-lib               |
-| controls-settings  | `libs/shared/controls-settings`  | `scope:controls-settings-lib`  | _(nothing)_ — the keyboard hand, read by settings and play                                                 |
-| auth               | `libs/shared/auth`               | `scope:auth-lib`               | _(nothing)_                                                                                                |
-| auth-firebase      | `libs/shared/auth-firebase`      | `scope:auth-firebase-lib`      | auth-lib, environment-lib                                                                                  |
-| account            | `libs/shared/account`            | `scope:account-lib`            | auth-lib, translate, ui-lib — sign-in state and panel, shared by the header (via the app), profile, online |
-| game-ai            | `libs/game/ai`                   | `scope:game-ai-lib`            | game-core-lib (bots: pure TS, run offline and on the server)                                               |
-| game-protocol      | `libs/game/protocol`             | `scope:game-protocol-lib`      | game-core-lib                                                                                              |
-| game-lobby         | `libs/game/lobby`                | `scope:game-lobby-lib`         | game-core-lib, game-protocol-lib                                                                           |
-| game-server (app)  | `apps/game-server`               | `scope:game-server`            | game-core-lib, game-protocol-lib, game-lobby-lib; bans `@angular/*`, `phaser`, `firebase`, `@colyseus/sdk` |
-| online             | `libs/online`                    | `scope:online`                 | auth-lib, game-client/core/protocol libs, character-select, audio-settings, ui, translate, …               |
+| Project            | Path                             | `project.json` tag             | Can depend on                                                                                               |
+| ------------------ | -------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| demo-app           | `apps/demo-app`                  | `scope:demo-app`               | everything below                                                                                            |
+| environment        | `libs/environment`               | `scope:environment-lib`        | _(nothing)_                                                                                                 |
+| entity             | `libs/shared/entity`             | `scope:entity-lib`             | _(nothing)_                                                                                                 |
+| theme              | `libs/theme`                     | `scope:theme-lib`              | _(nothing)_                                                                                                 |
+| analytics          | `libs/shared/analytics`          | `scope:analytics-lib`          | _(nothing)_                                                                                                 |
+| analytics-firebase | `libs/shared/analytics-firebase` | `scope:analytics-firebase-lib` | analytics-lib, environment-lib                                                                              |
+| translation        | `libs/shared/translation`        | `scope:translate`              | entity-lib, environment-lib                                                                                 |
+| ui                 | `libs/shared/ui`                 | `scope:ui-lib`                 | analytics-lib, entity-lib, environment-lib, theme-lib, translate                                            |
+| profile            | `libs/profile`                   | `scope:profile`                | entity-lib, environment-lib                                                                                 |
+| settings           | `libs/settings`                  | `scope:settings`               | audio-settings, controls-settings, view-settings, entity-lib, environment-lib, theme-lib, translate, ui-lib |
+| controls-settings  | `libs/shared/controls-settings`  | `scope:controls-settings-lib`  | _(nothing)_ — the keyboard hand, read by settings and play                                                  |
+| view-settings      | `libs/shared/view-settings`      | `scope:view-settings-lib`      | _(nothing)_ — 3D or flat arena, read by settings, play and online                                           |
+| auth               | `libs/shared/auth`               | `scope:auth-lib`               | _(nothing)_                                                                                                 |
+| auth-firebase      | `libs/shared/auth-firebase`      | `scope:auth-firebase-lib`      | auth-lib, environment-lib                                                                                   |
+| account            | `libs/shared/account`            | `scope:account-lib`            | auth-lib, translate, ui-lib — sign-in state and panel, shared by the header (via the app), profile, online  |
+| game-ai            | `libs/game/ai`                   | `scope:game-ai-lib`            | game-core-lib (bots: pure TS, run offline and on the server)                                                |
+| game-protocol      | `libs/game/protocol`             | `scope:game-protocol-lib`      | game-core-lib                                                                                               |
+| game-lobby         | `libs/game/lobby`                | `scope:game-lobby-lib`         | game-core-lib, game-protocol-lib                                                                            |
+| game-server (app)  | `apps/game-server`               | `scope:game-server`            | game-core-lib, game-protocol-lib, game-lobby-lib; bans `@angular/*`, `phaser`, `firebase`, `@colyseus/sdk`  |
+| online             | `libs/online`                    | `scope:online`                 | auth-lib, game-client/core/protocol libs, character-select, audio-settings, ui, translate, …                |
 
 ---
 

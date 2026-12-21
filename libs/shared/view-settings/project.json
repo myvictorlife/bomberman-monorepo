@@ -1,0 +1,26 @@
+{
+  "name": "view-settings",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/view-settings/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:view-settings-lib"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "coverageInclude": ["libs/shared/view-settings/src/**/*.ts"],
+        "coverageExclude": [
+          "libs/shared/view-settings/src/**/index.ts",
+          "libs/shared/view-settings/src/**/*.spec.ts"
+        ],
+        "coverageThresholds": {
+          "statements": 95,
+          "branches": 90,
+          "functions": 95,
+          "lines": 95
+        }
+      }
+    }
+  }
+}

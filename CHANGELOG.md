@@ -20,6 +20,10 @@ config file. Ordinary app-level additions are minor.
   (`libs/game/client/src/lib/three`) sits behind the same `ArenaHandle` as the
   Phaser one, and `mountArena` picks between them. Campaign stages, a chosen
   skin and browsers without a graphics card keep the 2D arena.
+- **The classic arena is back, and the default.** `/play`, `/online` and the
+  settings page switch between the 3D arena and the flat one from above;
+  `@libs/view-settings` remembers it and `mountArena` takes it as `view`.
+  Online the picture changes mid-round; in `/play` it starts a new match.
 - `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a
   picture at the top of the page.
 

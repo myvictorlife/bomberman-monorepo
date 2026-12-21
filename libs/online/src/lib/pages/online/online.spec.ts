@@ -18,6 +18,7 @@ import { OnlineStore } from '../../+state/online.store';
 import {
   ARENA_CONNECTOR,
   MAP_THUMB_PAINTER,
+  ONLINE_ARENA_3D,
   ONLINE_ARENA_LAUNCHER,
   ONLINE_ROOM,
 } from '../../services/online.tokens';
@@ -116,6 +117,7 @@ describe('Online', () => {
       provideTranslateService(),
       { provide: AUTH, useValue: auth },
       { provide: ANALYTICS, useValue: analytics },
+      { provide: ONLINE_ARENA_3D, useValue: true },
       { provide: MAP_THUMB_PAINTER, useValue: () => undefined },
       {
         provide: ARENA_CONNECTOR,
@@ -652,6 +654,30 @@ describe('Online', () => {
 
     spectator.click('[data-testid="online-sound"]');
     expect(handles[1]?.setMuted).toHaveBeenCalledWith(false);
+  });
+
+  it('switches the view mid-round, drawing the same round again', async () => {
+    localStorage.removeItem('detona-view');
+    await render();
+    connection.push(SERVER_MESSAGE.frame, frame(['a', 'b']));
+    await flush();
+    spectator.detectChanges();
+    expect(launched[0]?.view).toBe('2d');
+
+    spectator.click('[data-testid="online-view"]');
+    await flush();
+    expect(handles[0]?.destroy).toHaveBeenCalled();
+    expect(launched[1]?.view).toBe('3d');
+    expect(launched[1]?.session).toBe(launched[0]?.session);
+
+    // Two quick changes: the arena that loads too late is dropped.
+    spectator.component.toggleView();
+    spectator.component.toggleView();
+    await flush();
+    expect(launched.map((o) => o.view)).toEqual(['2d', '3d', '2d', '3d']);
+    expect(handles[2]?.destroy).toHaveBeenCalled();
+    expect(handles[3]?.destroy).not.toHaveBeenCalled();
+    localStorage.removeItem('detona-view');
   });
 
   it('gives a player both control schemes, feeds frames to the same round and remounts on a new one', async () => {

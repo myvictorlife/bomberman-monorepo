@@ -126,7 +126,8 @@ on `/online` draws itself from the schema; `parseRules` validates a change.
   round ends with the other as the winner. Leavers are not requeued.
 - **Two renderers, one handle.** `mountArena` draws a versus round with
   three.js (`libs/game/client/src/lib/three`) and everything else — campaign
-  stages, a chosen skin, no graphics card (`canDraw3d`) — with Phaser
+  stages, a chosen skin, no graphics card (`canDraw3d`), a player who chose
+  the classic view (`@libs/view-settings`) — with Phaser
   (`lib/phaser`). Both only read the `GameState`; whatever a versus rule adds
   to it (an item, a pose, something in the air) has to be drawn in both, and
   its sound added to `three/play-sounds.ts` and to `ArenaScene.playEffects`.

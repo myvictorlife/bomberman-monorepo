@@ -164,6 +164,22 @@
             [myId]="myId()"
             [compact]="true"
           />
+          } @if (canChooseView) {
+          <button
+            type="button"
+            libButton
+            variant="secondary"
+            size="sm"
+            class="online__view"
+            [attr.aria-label]="
+              (view() === '3d' ? 'PLAY.TO_2D' : 'PLAY.TO_3D') | translate
+            "
+            [title]="(view() === '3d' ? 'PLAY.TO_2D' : 'PLAY.TO_3D') | translate"
+            (click)="toggleView()"
+            data-testid="online-view"
+          >
+            <span aria-hidden="true">{{ view() === '3d' ? '2D' : '3D' }}</span>
+          </button>
           }
           <!-- Sound is yours to switch here, mid-round: the choice is the
                same one the settings page keeps, and it survives a reload. -->

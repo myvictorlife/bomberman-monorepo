@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { Language } from '@libs/entity';
 import { ThemeService } from '@libs/theme';
 import { UpdateLanguageService } from '@libs/translation';
+import { ViewSettingsService } from '@libs/view-settings';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
   TranslateLoader,
@@ -37,6 +38,9 @@ class StubTranslateLoader implements TranslateLoader {
         SFX_DESC: 'Bombs, pickups, mounts.',
         SECTION_GENERAL: 'General',
         SECTION_AUDIO: 'Audio',
+        VIEW: 'Arena view',
+        VIEW_3D: '3D',
+        VIEW_2D: 'Classic',
         SOUNDS: 'Sounds and announcer',
         SOUNDS_DESC: 'Hear every sound.',
         SOUNDS_OPEN: 'Open',
@@ -94,7 +98,7 @@ describe('Settings', () => {
   });
 
   it('renders one row per setting', () => {
-    expect(spectator.queryAll('lib-setting-row')).toHaveLength(7);
+    expect(spectator.queryAll('lib-setting-row')).toHaveLength(8);
   });
 
   it('renders the translated labels rather than raw keys', () => {
@@ -164,6 +168,14 @@ describe('Settings', () => {
     expect(audio.sfx()).toBe(false);
     expect(music()).toHaveAttribute('aria-checked', 'true');
     expect(sfx()).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('lets the player pick the 3D arena', () => {
+    const solid = spectator
+      .queryAll('[data-testid="settings-view"] .segmented__segment')
+      .find((el) => el.textContent?.includes('3D'));
+    spectator.click(solid!);
+    expect(TestBed.inject(ViewSettingsService).view()).toBe('3d');
   });
 
   it('lets player 1 pick a hand on the keyboard, and says what each one does', () => {

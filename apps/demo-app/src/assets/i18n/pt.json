@@ -230,7 +230,11 @@
     "KEYS_PLAYER_1": "Jogador 1:",
     "KEYS_PLAYER_2": "Jogador 2:",
     "KEYS_WASD_HINT": "W A S D para andar · Espaço solta bomba · Shift usa a montaria · E detona",
-    "KEYS_ARROWS_HINT": "Setas para andar · Enter solta bomba · Ctrl usa a montaria · / detona"
+    "KEYS_ARROWS_HINT": "Setas para andar · Enter solta bomba · Ctrl usa a montaria · / detona",
+    "VIEW": "Visual da arena",
+    "VIEW_DESC": "A arena normal é vista de cima, em 2D. As fases são sempre assim, e aparelhos sem placa de vídeo também.",
+    "VIEW_3D": "3D",
+    "VIEW_2D": "Normal"
   },
   "PLAY": {
     "TITLE": "Versus",
@@ -269,7 +273,7 @@
     "SETUP_BOTS": "Bots",
     "SETUP_LEVEL": "Dificuldade",
     "SETUP_P2": "Segundo jogador no mesmo teclado",
-    "SETUP_HINT": "Mudar a escalação começa uma nova partida.",
+    "SETUP_HINT": "Mudar a escalação ou o visual começa uma nova partida.",
     "LEVEL_EASY": "Fácil",
     "LEVEL_MEDIUM": "Médio",
     "LEVEL_HARD": "Difícil",
@@ -301,7 +305,12 @@
       "SLOW": "lento",
       "FAST": "rápido demais",
       "SHORTFUSE": "pavio curto"
-    }
+    },
+    "SETUP_VIEW": "Visual da arena",
+    "VIEW_3D": "3D",
+    "VIEW_2D": "Normal",
+    "TO_2D": "Trocar para a arena normal",
+    "TO_3D": "Trocar para a arena 3D"
   },
   "CHARACTERS": {
     "TITLE": "Personagens",

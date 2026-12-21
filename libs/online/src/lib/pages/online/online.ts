@@ -64,6 +64,7 @@ import {
   readStripHidden,
   writeStripHidden,
 } from '@libs/ui';
+import { ViewSettingsService } from '@libs/view-settings';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OnlineStore } from '../../+state/online.store';
 import { ChatPanelComponent } from '../../molecules/chat-panel/chat-panel';
@@ -77,6 +78,7 @@ import { RankingListComponent } from '../../molecules/ranking-list/ranking-list'
 import { RulesPanelComponent } from '../../molecules/rules-panel/rules-panel';
 import { StagePanelComponent } from '../../molecules/stage-panel/stage-panel';
 import {
+  ONLINE_ARENA_3D,
   ONLINE_ARENA_LAUNCHER,
   ONLINE_ROOM,
 } from '../../services/online.tokens';
@@ -238,6 +240,7 @@ export class Online {
   private readonly launch = inject(ONLINE_ARENA_LAUNCHER);
   private readonly selection = inject(CharacterSelectionService);
   private readonly audio = inject(AudioSettingsService);
+  private readonly views = inject(ViewSettingsService);
   private readonly arena = viewChild.required<ElementRef<HTMLElement>>('arena');
   private readonly layout =
     viewChild.required<ElementRef<HTMLElement>>('layout');
@@ -246,6 +249,11 @@ export class Online {
   readonly room = inject(ONLINE_ROOM);
   /** The stages room: the campaign's stages played as a team. */
   readonly stagesMode = this.room === STAGES_ROOM;
+
+  /** The arena in 3D or flat, shared with the settings page and `/play`. */
+  readonly view = this.views.view;
+  /** There is a view to choose: this browser draws both, and stages are always flat. */
+  readonly canChooseView = inject(ONLINE_ARENA_3D) && !this.stagesMode;
 
   readonly status = this.store.status;
   readonly lobby = this.store.lobby;
@@ -398,6 +406,8 @@ export class Online {
   private handle: ArenaHandle | null = null;
   private session: OnlineSession | null = null;
   private currentRound: string | null = null;
+  /** Bumped on every launch, so an arena that loads after a newer one was asked for is dropped. */
+  private launches = 0;
   private lastTick = 0;
   private destroyed = false;
   /** Which account (and verification state) the connection has been told about; `'guest'` when it was a guest. */
@@ -644,6 +654,13 @@ export class Online {
     this.handle?.setMuted(this.muted());
   }
 
+  /** The other view, at once: the round goes on in the server, only its picture changes. */
+  toggleView(): void {
+    this.views.setView(this.view() === '3d' ? '2d' : '3d');
+    this.releasePad();
+    if (this.session) this.draw(this.session);
+  }
+
   muteChat(accountId: string): void {
     this.store.muteChat(accountId);
   }
@@ -756,8 +773,6 @@ export class Online {
     }
 
     this.currentRound = key;
-    this.handle?.destroy();
-    this.handle = null;
     const session = new OnlineSession(
       frame,
       this.controlsFor(frame.state),
@@ -767,9 +782,18 @@ export class Online {
     this.watching.set(true);
     this.store.applyHud(null);
 
+    this.draw(session);
+  }
+
+  /** Draws `session` in the arena, in the view chosen, over whatever was there. */
+  private draw(session: OnlineSession): void {
+    const launch = ++this.launches;
+    this.handle?.destroy();
+    this.handle = null;
     void this.launch(this.arena().nativeElement, {
       players: [],
       session,
+      view: this.view(),
       // Always bound: whether they drive anyone is the session's call, so
       // signing in mid-round never needs a second arena.
       controls: ONLINE_CONTROLS,
@@ -780,10 +804,12 @@ export class Online {
       },
     })
       .then((handle) => {
-        // Left the page, or a newer round arrived, while Phaser was loading.
-        if (this.destroyed || this.session !== session) handle.destroy();
+        // Left the page, or a newer round or view was asked for, while it was loading.
+        if (this.destroyed || launch !== this.launches) handle.destroy();
         else this.handle = handle;
       })
-      .catch(() => this.watching.set(false));
+      .catch(() => {
+        if (launch === this.launches) this.watching.set(false);
+      });
   }
 }

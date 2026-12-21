@@ -26,6 +26,8 @@ export interface ArenaOptions {
   stageId?: string;
   /** Defaults to the HD skin. */
   skin?: ArenaSkin;
+  /** `2d` keeps a versus round flat, from above, even where 3D would run; defaults to 3D. */
+  view?: '3d' | '2d';
   /** Start with sound off. */
   muted?: boolean;
   /** Start with the arena theme playing; defaults to on. */
@@ -57,13 +59,13 @@ export type ArenaLauncher = (
 
 /**
  * Starts a match inside `host`. A versus round is drawn in 3D where the
- * browser has a graphics card for it; a campaign stage, a chosen skin and
- * everything else get the 2D arena. Either renderer (~1 MB) is loaded here
+ * browser has a graphics card for it, unless `view` asks for 2D; a campaign
+ * stage, a chosen skin and everything else get the 2D arena. Either renderer (~1 MB) is loaded here
  * with `import()`, so it is only downloaded when someone opens the game.
  */
 export const mountArena: ArenaLauncher = async (host, options) => {
   const stage = options.stageId ?? options.session?.state.stage;
-  if (!stage && !options.skin && canDraw3d()) {
+  if (options.view !== '2d' && !stage && !options.skin && canDraw3d()) {
     try {
       const { createArena3d } = await import('./three/create-arena-3d');
       return createArena3d(host, options);

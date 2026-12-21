@@ -3,6 +3,7 @@ import { ARENA_ROOM } from '@libs/game-protocol';
 import {
   ArenaConnection,
   ArenaLauncher,
+  canDraw3d,
   connectToArena,
   mountArena,
   paintArenaPreview,
@@ -44,3 +45,8 @@ export const MAP_THUMB_PAINTER = new InjectionToken<typeof paintArenaPreview>(
   'MAP_THUMB_PAINTER',
   { factory: () => paintArenaPreview },
 );
+
+/** Whether this browser can draw the 3D arena: without it there is no view to choose. */
+export const ONLINE_ARENA_3D = new InjectionToken<boolean>('ONLINE_ARENA_3D', {
+  factory: () => canDraw3d(),
+});

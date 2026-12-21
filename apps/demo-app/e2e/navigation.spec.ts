@@ -272,8 +272,8 @@ test.describe('navigation', () => {
     await page.goto('/settings');
 
     await expect(page.locator('lib-settings')).toBeVisible();
-    // Theme, language and the keyboard hand.
-    await expect(page.getByRole('radiogroup')).toHaveCount(3);
+    // Theme, language, the arena's view and the keyboard hand.
+    await expect(page.getByRole('radiogroup')).toHaveCount(4);
   });
 
   test('renders the design system page', async ({ page }) => {

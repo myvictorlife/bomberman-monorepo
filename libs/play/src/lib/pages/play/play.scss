@@ -259,6 +259,11 @@
   }
 }
 
+.play__stage-button--text {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
 /* "Tap to play": the whole stage is the button. */
 .play__tap {
   z-index: 2;

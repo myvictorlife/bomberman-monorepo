@@ -39,6 +39,19 @@
         (checkedChange)="setReduceMotion($event)"
       />
     </lib-setting-row>
+
+    <lib-setting-row
+      labelKey="SETTINGS.VIEW"
+      descriptionKey="SETTINGS.VIEW_DESC"
+    >
+      <lib-segmented-control
+        [options]="viewOptions"
+        [value]="arenaView()"
+        [label]="'SETTINGS.VIEW' | translate"
+        (valueChange)="setArenaView($event)"
+        data-testid="settings-view"
+      />
+    </lib-setting-row>
   </div>
 
   <h2 class="settings__section" id="controls" data-testid="settings-controls">

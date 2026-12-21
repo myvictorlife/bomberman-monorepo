@@ -26,3 +26,4 @@ export * from './lib/skins/hd/hd-skin';
 export * from './lib/skins/hd/themes';
 export * from './lib/skins/skin';
 export * from './lib/skins/texture-keys';
+export * from './lib/webgl';

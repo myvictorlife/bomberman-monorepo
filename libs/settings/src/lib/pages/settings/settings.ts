@@ -10,6 +10,7 @@ import {
   SegmentedControlOption,
   SwitchComponent,
 } from '@libs/ui';
+import { ArenaView } from '@libs/view-settings';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SettingsStore } from '../../+state/settings.store';
 import { SettingRowComponent } from '../../molecules/setting-row/setting-row';
@@ -25,6 +26,12 @@ const THEME_OPTIONS: readonly SegmentedControlOption<ThemePreference>[] = [
 const KEY_SCHEME_OPTIONS: readonly SegmentedControlOption<KeyScheme>[] = [
   { value: 'wasd', labelKey: 'SETTINGS.KEYS_WASD' },
   { value: 'arrows', labelKey: 'SETTINGS.KEYS_ARROWS' },
+];
+
+/** How a versus round is drawn. */
+const VIEW_OPTIONS: readonly SegmentedControlOption<ArenaView>[] = [
+  { value: '3d', labelKey: 'SETTINGS.VIEW_3D' },
+  { value: '2d', labelKey: 'SETTINGS.VIEW_2D' },
 ];
 
 /**
@@ -61,6 +68,7 @@ export class Settings {
   readonly themeOptions = THEME_OPTIONS;
   readonly languageOptions = LANGUAGE_OPTIONS;
   readonly keySchemeOptions = KEY_SCHEME_OPTIONS;
+  readonly viewOptions = VIEW_OPTIONS;
 
   // Read straight off the store — already signals, so no selector layer and
   // nothing to unsubscribe from.
@@ -70,6 +78,7 @@ export class Settings {
   readonly music = this.store.music;
   readonly sfx = this.store.sfx;
   readonly keyScheme = this.store.keyScheme;
+  readonly arenaView = this.store.arenaView;
 
   setTheme(preference: ThemePreference): void {
     this.store.setThemePreference(preference);
@@ -93,6 +102,10 @@ export class Settings {
 
   setKeyScheme(scheme: KeyScheme): void {
     this.store.setKeyScheme(scheme);
+  }
+
+  setArenaView(view: ArenaView): void {
+    this.store.setArenaView(view);
   }
 
   /** What each hand does, under the choice. */

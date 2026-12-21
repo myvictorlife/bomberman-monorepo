@@ -69,6 +69,7 @@ const depConstraints = [
     onlyDependOnLibsWithTags: [
       'scope:audio-settings-lib',
       'scope:controls-settings-lib',
+      'scope:view-settings-lib',
       'scope:entity-lib',
       'scope:environment-lib',
       'scope:theme-lib',
@@ -143,6 +144,8 @@ const depConstraints = [
   { sourceTag: 'scope:audio-settings-lib', onlyDependOnLibsWithTags: [] },
   // Which hand drives on the keyboard: a root service, no dependencies.
   { sourceTag: 'scope:controls-settings-lib', onlyDependOnLibsWithTags: [] },
+  // Whether the arena is drawn in 3D or flat: a root service, no dependencies.
+  { sourceTag: 'scope:view-settings-lib', onlyDependOnLibsWithTags: [] },
 
   // The chosen character: shared between the roster and the game, which never
   // import each other. Knows the roster, nothing else.
@@ -160,6 +163,7 @@ const depConstraints = [
       'scope:analytics-lib',
       'scope:audio-settings-lib',
       'scope:controls-settings-lib',
+      'scope:view-settings-lib',
       'scope:character-select-lib',
       'scope:entity-lib',
       'scope:environment-lib',
@@ -232,6 +236,7 @@ const depConstraints = [
       'scope:analytics-lib',
       'scope:audio-settings-lib',
       'scope:controls-settings-lib',
+      'scope:view-settings-lib',
       'scope:auth-lib',
       'scope:character-select-lib',
       'scope:entity-lib',
@@ -290,6 +295,7 @@ const depConstraints = [
       'scope:auth-firebase-lib',
       'scope:audio-settings-lib',
       'scope:controls-settings-lib',
+      'scope:view-settings-lib',
       'scope:character-select-lib',
       'scope:entity-lib',
       'scope:environment-lib',

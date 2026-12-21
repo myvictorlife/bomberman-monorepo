@@ -38,9 +38,10 @@ import {
   readStripHidden,
   writeStripHidden,
 } from '@libs/ui';
+import { ArenaView, ViewSettingsService } from '@libs/view-settings';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PlayStore } from '../../+state/play.store';
-import { ARENA_LAUNCHER } from '../../services/arena-launcher';
+import { ARENA_3D, ARENA_LAUNCHER } from '../../services/arena-launcher';
 import {
   botNumber,
   isBotId,
@@ -100,6 +101,12 @@ const KEY_SCHEME_OPTIONS: readonly SegmentedControlOption<KeyScheme>[] = [
   { value: 'wasd', labelKey: 'PLAY.KEYS_WASD' },
   { value: 'arrows', labelKey: 'PLAY.KEYS_ARROWS' },
 ];
+
+const VIEW_OPTIONS: readonly SegmentedControlOption<ArenaView>[] = [
+  { value: '3d', labelKey: 'PLAY.VIEW_3D' },
+  { value: '2d', labelKey: 'PLAY.VIEW_2D' },
+];
+
 /** Where the "play upright" choice is kept. */
 const UPRIGHT_KEY = 'play.upright';
 
@@ -169,6 +176,7 @@ export class Play {
   private readonly launch = inject(ARENA_LAUNCHER);
   private readonly selection = inject(CharacterSelectionService);
   private readonly controls = inject(ControlsSettingsService);
+  private readonly views = inject(ViewSettingsService);
   private readonly analytics = inject(ANALYTICS);
   /** When the current round began, for `round_end`'s length; `null` between matches. */
   private roundStartedAt: number | null = null;
@@ -192,6 +200,11 @@ export class Play {
   readonly keySchemeOptions = KEY_SCHEME_OPTIONS;
   /** The hand player 1 drives with, shared with the settings page. */
   readonly keyScheme = this.controls.scheme;
+  readonly viewOptions = VIEW_OPTIONS;
+  /** The arena in 3D or flat, shared with the settings page and `/online`. */
+  readonly view = this.views.view;
+  /** There is a view to choose: this browser can draw both. */
+  readonly canChooseView = inject(ARENA_3D);
   readonly isBot = isBotId;
   readonly botNumber = botNumber;
 
@@ -431,6 +444,13 @@ export class Play {
     this.configure({});
   }
 
+  /** The arena is drawn from scratch the other way: a new view is a new match. */
+  setView(view: ArenaView): void {
+    if (view === this.view()) return;
+    this.views.setView(view);
+    this.configure({});
+  }
+
   /** The keys line under the arena, for whoever holds that hand. */
   keysHint(scheme: KeyScheme): string {
     return scheme === 'wasd' ? 'PLAY.KEYS_WASD_HINT' : 'PLAY.KEYS_ARROWS_HINT';
@@ -494,6 +514,7 @@ export class Play {
         controls: keyboardControls(this.controls.scheme(), setup.secondHuman),
         mapId,
         seed,
+        view: this.view(),
         muted: this.store.muted(),
         music: this.store.music(),
         onHud: (hud) => this.store.applyHud(hud),

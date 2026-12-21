@@ -230,7 +230,11 @@
     "KEYS_PLAYER_1": "Player 1:",
     "KEYS_PLAYER_2": "Player 2:",
     "KEYS_WASD_HINT": "W A S D to move · Space drops a bomb · Shift uses the mount · E detonates",
-    "KEYS_ARROWS_HINT": "Arrow keys to move · Enter drops a bomb · Ctrl uses the mount · / detonates"
+    "KEYS_ARROWS_HINT": "Arrow keys to move · Enter drops a bomb · Ctrl uses the mount · / detonates",
+    "VIEW": "Arena view",
+    "VIEW_DESC": "The classic arena is flat, seen from above. Stages are always drawn that way, and so are devices without a graphics card.",
+    "VIEW_3D": "3D",
+    "VIEW_2D": "Classic"
   },
   "PLAY": {
     "TITLE": "Versus",
@@ -269,7 +273,7 @@
     "SETUP_BOTS": "Bots",
     "SETUP_LEVEL": "Difficulty",
     "SETUP_P2": "Second player on the same keyboard",
-    "SETUP_HINT": "Changing the line-up starts a new match.",
+    "SETUP_HINT": "Changing the line-up or the view starts a new match.",
     "LEVEL_EASY": "Easy",
     "LEVEL_MEDIUM": "Medium",
     "LEVEL_HARD": "Hard",
@@ -301,7 +305,12 @@
       "SLOW": "slow",
       "FAST": "too fast",
       "SHORTFUSE": "short fuse"
-    }
+    },
+    "SETUP_VIEW": "Arena view",
+    "VIEW_3D": "3D",
+    "VIEW_2D": "Classic",
+    "TO_2D": "Switch to the classic arena",
+    "TO_3D": "Switch to the 3D arena"
   },
   "CHARACTERS": {
     "TITLE": "Characters",
