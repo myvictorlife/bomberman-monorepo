@@ -8,10 +8,24 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
-import { previewTextures, TEXTURE, TextureLookup } from '@libs/game-client';
-import { Direction, FlameShape } from '@libs/game-core';
+import {
+  BoardMoment,
+  BoardScene,
+  mountBoardScene,
+  previewTextures,
+  TEXTURE,
+  TextureLookup,
+  mountWhenNear,
+} from '@libs/game-client';
+import {
+  CHARACTERS,
+  DEFAULT_CHARACTER_ID,
+  Direction,
+  FlameShape,
+} from '@libs/game-core';
 
 /** Seconds each rule plays before the board moves on to the next. */
 export const RULE_SECONDS = 3.2;
@@ -79,9 +93,13 @@ interface Actor {
 
 interface Frame {
   crate: boolean;
+  /** How far the crate has burnt, 0–1. */
+  burnt?: number;
   powerUp: { x: number; y: number; scale: number; alpha: number } | null;
-  bombs: { x: number; y: number }[];
-  flames: { cells: readonly Flame[]; frame: number }[];
+  /** `fuse`: seconds until it goes off. */
+  bombs: { x: number; y: number; fuse: number }[];
+  /** `life` goes from 1 to 0 as the fire dies down. */
+  flames: { cells: readonly Flame[]; frame: number; life: number }[];
   actors: Actor[];
   /** A glow over the winner. */
   winner: Actor | null;
@@ -132,7 +150,7 @@ export function ruleFrame(step: number, u: number): Frame {
     return {
       crate: true,
       powerUp: null,
-      bombs: u >= 0.45 ? [{ x: 3, y: 2 }] : [],
+      bombs: u >= 0.45 ? [{ x: 3, y: 2, fuse: RULE_SECONDS - u }] : [],
       flames: [],
       actors: [
         placing
@@ -147,12 +165,15 @@ export function ruleFrame(step: number, u: number): Frame {
     const burning = u < 1.3;
     return {
       crate: u < 0.55,
+      burnt: u / 0.55,
       powerUp:
         u >= 0.55
           ? { x: 5, y: 2, scale: clamp((u - 0.55) / 0.4), alpha: 1 }
           : null,
       bombs: [],
-      flames: burning ? [{ cells: BLAST, frame: flameFrame(0, 1.3) }] : [],
+      flames: burning
+        ? [{ cells: BLAST, frame: flameFrame(0, 1.3), life: 1 - u / 1.3 }]
+        : [],
       actors: [
         { slot: 0, x: 2, y: 3, facing: 'up', frame: burning ? SCARED : 0 },
       ],
@@ -205,15 +226,23 @@ export function ruleFrame(step: number, u: number): Frame {
   };
   const flames: Frame['flames'] = [];
   if (u >= 0.6 && u < 1.6)
-    flames.push({ cells: CHAIN_A, frame: flameFrame(0.6, 1.0) });
+    flames.push({
+      cells: CHAIN_A,
+      frame: flameFrame(0.6, 1.0),
+      life: 1.6 - u,
+    });
   if (u >= 0.85 && u < 1.85)
-    flames.push({ cells: CHAIN_B, frame: flameFrame(0.85, 1.0) });
+    flames.push({
+      cells: CHAIN_B,
+      frame: flameFrame(0.85, 1.0),
+      life: 1.85 - u,
+    });
   return {
     crate: false,
     powerUp: null,
     bombs: [
-      ...(u < 0.6 ? [{ x: 1, y: 0 }] : []),
-      ...(u < 0.85 ? [{ x: 3, y: 0 }] : []),
+      ...(u < 0.6 ? [{ x: 1, y: 0, fuse: 0.6 - u }] : []),
+      ...(u < 0.85 ? [{ x: 3, y: 0, fuse: 0.85 - u }] : []),
     ],
     flames,
     actors: rival.alpha === 0 ? [me] : [rival, me],
@@ -221,18 +250,52 @@ export function ruleFrame(step: number, u: number): Frame {
   };
 }
 
+/** The same instant for the 3D board, which poses and lights it by itself. */
+export function toMoment(frame: Frame): BoardMoment {
+  const { crate, burnt = 0, powerUp, bombs, flames, actors } = frame;
+  return {
+    crate: crate ? { cell: TARGET, burnt } : null,
+    // Once it starts to fade it has been picked up.
+    item: powerUp && powerUp.alpha === 1 ? TARGET : null,
+    bombs,
+    flames,
+    actors: actors.map(({ slot, x, y, facing, frame: pose, alpha = 1 }) => ({
+      characterId: CHARACTERS[slot]?.id ?? DEFAULT_CHARACTER_ID,
+      slot,
+      x,
+      y,
+      facing,
+      walking: pose === 1 || pose === 2,
+      cheering: pose === CHEER,
+      fallen: alpha < 1 ? 1 - alpha : undefined,
+    })),
+  };
+}
+
 /**
- * The four rules acted out on a slice of the arena, in the skin's own tiles:
+ * The four rules acted out on a slice of the arena, in 3D where it can be and
+ * in the skin's own tiles elsewhere:
  * drop a bomb, blow up a crate, grab what it hid, and win a chain reaction.
  * It plays them in turn and reports which one is on (`step`); setting
  * `active` holds the board on that rule.
  */
 @Component({
   selector: 'app-rules-board',
-  template: '<canvas #canvas></canvas>',
+  template: `
+    <canvas #canvas [class.covered]="modelled()"></canvas>
+    <div #stage class="stage"></div>
+  `,
   styles: `
     :host {
+      position: relative;
       display: block;
+    }
+    .stage {
+      position: absolute;
+      inset: 0;
+    }
+    canvas.covered {
+      visibility: hidden;
     }
     canvas {
       display: block;
@@ -248,6 +311,10 @@ export class RulesBoardComponent {
   /** The rule now playing. */
   readonly step = output<number>();
 
+  /** The 3D board is up, over the painted one. */
+  readonly modelled = signal(false);
+
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly canvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
@@ -276,6 +343,7 @@ export class RulesBoardComponent {
 
       // The clock: free-running through the rules, or restarted on a held one.
       let clock = 0;
+      let scene: BoardScene | null = null;
       let last = performance.now();
       let held: number | null = null;
       let shown = -1;
@@ -297,14 +365,9 @@ export class RulesBoardComponent {
           shown = step;
           this.step.emit(step);
         }
-        paint(
-          ctx,
-          canvas.width,
-          canvas.height,
-          tex,
-          ruleFrame(step, u),
-          now / 1000,
-        );
+        const frame = ruleFrame(step, u);
+        if (scene) return scene.show(toMoment(frame), now, dt);
+        paint(ctx, canvas.width, canvas.height, tex, frame, now / 1000);
       };
 
       let raf = 0;
@@ -328,8 +391,25 @@ export class RulesBoardComponent {
         }
       });
       seen.observe(canvas);
+      const stage = this.stage().nativeElement;
+      const takeDown = mountWhenNear(
+        stage,
+        () =>
+          mountBoardScene(stage, {
+            cols: COLS,
+            rows: ROWS,
+            pillars: PILLARS,
+            crates: CRATES,
+          }),
+        (mounted) => {
+          scene = mounted;
+          this.modelled.set(!!mounted);
+          tick(performance.now());
+        },
+      );
       destroyRef.onDestroy(() => {
         repaint = null;
+        takeDown();
         view.cancelAnimationFrame(raf);
         sized.disconnect();
         seen.disconnect();

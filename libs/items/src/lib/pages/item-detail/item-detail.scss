@@ -5,6 +5,11 @@
   width: 100%;
   min-height: 20rem;
   padding: var(--space-6);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow, transparent) 24%, transparent),
+    transparent
+  );
   cursor: default;
 
   &[role='button'] {

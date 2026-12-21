@@ -14,26 +14,25 @@ const pose: CastPose = {
 describe('Cast', () => {
   let scene: THREE.Scene;
   let cast: Cast;
-  let owned: number;
   beforeEach(() => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     scene = new THREE.Scene();
-    owned = 0;
-    cast = new Cast(
-      scene,
-      (thing) => {
-        owned++;
-        return thing;
-      },
-      false,
-    );
+    cast = new Cast(scene, false);
   });
   afterEach(() => vi.restoreAllMocks());
 
+  let time = 0;
   const frame = (...poses: [string, CastPose][]) => {
-    cast.begin(1, 1);
+    cast.begin((time += 1), 1);
     for (const [id, p] of poses) cast.place(id, p, 0);
     cast.end();
+  };
+  const shapes = () => {
+    const all = new Set<THREE.BufferGeometry>();
+    scene.traverse((part) => {
+      if (part instanceof THREE.Mesh) all.add(part.geometry);
+    });
+    return all;
   };
   const box = () => new THREE.Box3().setFromObject(scene, true);
   const meshes = () => {
@@ -54,10 +53,11 @@ describe('Cast', () => {
   it('welds a figure into few pieces, and builds it only once', () => {
     frame(['a', pose]);
     expect(meshes()).toBeLessThan(40);
-    const built = owned;
+    const built = shapes();
     frame(['a', { ...pose, facing: 'left', walking: true }]);
     frame(['a', { ...pose, frame: FRAME_SCARED }]);
-    expect(owned).toBe(built);
+    expect(shapes()).toEqual(built);
+    expect([...shapes()].every((s) => built.has(s))).toBe(true);
   });
 
   it('turns to where the player faces', () => {
@@ -70,6 +70,19 @@ describe('Cast', () => {
     frame(['a', pose], ['b', { ...pose, characterId: 'faisca', team: 1 }]);
     frame(['b', { ...pose, characterId: 'faisca', team: 1 }]);
     expect(scene.children.map((spot) => spot.visible)).toEqual([false, true]);
+  });
+
+  it('frees the model of whoever has been away for long, and all of them at the end', () => {
+    frame(['a', pose], ['b', pose]);
+    const freed = vi.fn();
+    for (const shape of shapes()) shape.addEventListener('dispose', freed);
+    const each = shapes().size / 2;
+    for (let i = 0; i < 25; i++) frame(['b', pose]);
+    expect(scene.children).toHaveLength(1);
+    expect(freed).toHaveBeenCalledTimes(each);
+    cast.dispose();
+    expect(scene.children).toHaveLength(0);
+    expect(freed).toHaveBeenCalledTimes(each * 2);
   });
 
   it.each(MOUNTS.map(({ id }) => id))(

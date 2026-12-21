@@ -955,8 +955,8 @@ export class Person {
       const step = mood.stride === undefined ? 0 : Math.sin(mood.stride);
       this.hips.forEach((hip, i) => {
         const side = i ? 1 : -1;
-        hip.rotation.x = mood.seated ? -0.5 : side * step * 0.75;
-        hip.rotation.z = mood.seated ? side * 0.95 : 0;
+        hip.rotation.x = mood.seated ? -0.12 : side * step * 0.75;
+        hip.rotation.z = mood.seated ? side * 0.66 : 0;
       });
       for (const { side, reach, hold } of this.arms) {
         const up = this.still.has(hold.arm) ? 0 : cheer;

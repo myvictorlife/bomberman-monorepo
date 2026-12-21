@@ -11,8 +11,13 @@ export interface Mount3d {
   readonly group: THREE.Group;
   /** How high its back is, where the rider sits. */
   readonly seat: number;
+  /** The middle of its head, for a portrait. */
+  readonly face: THREE.Vector3;
   update(time: number, stride: number | undefined): void;
 }
+
+/** How much bigger than they are built: a match for whoever sits on them. */
+const GROWN = 1.2;
 
 /** What each mount is made on: a body that bobs, a head, legs that walk. */
 class Beast {
@@ -83,9 +88,11 @@ class Beast {
 
   done(seat: number, habit?: (time: number) => void): Mount3d {
     const { group, body, head, legs } = this;
+    group.scale.setScalar(GROWN);
     return {
       group,
-      seat,
+      seat: seat * GROWN,
+      face: head.position.clone().multiplyScalar(GROWN),
       update: (time, stride) => {
         const step = stride === undefined ? 0 : Math.sin(stride);
         for (const { hip, way } of legs) hip.rotation.x = way * step * 0.7;

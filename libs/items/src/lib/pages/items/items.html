@@ -13,6 +13,11 @@
       [class.item--selected]="id === selected()"
       data-testid="item-card"
       [attr.data-item]="id"
+      [style.--glow]="glow(id)"
+      (mouseenter)="pointed.set(id)"
+      (mouseleave)="pointed.set(null)"
+      (focusin)="pointed.set(id)"
+      (focusout)="pointed.set(null)"
     >
       <a
         [routerLink]="['/items', id]"
@@ -20,7 +25,13 @@
         (click)="select(id)"
         [attr.aria-label]="itemKey(id, 'NAME') | translate"
       >
-        <lib-sprite-tile [paint]="sprite(id)" [size]="128" />
+        <lib-item-picture
+          [kind]="id"
+          [paint]="sprite(id)"
+          [size]="160"
+          [studio]="studio()"
+          [live]="id === pointed()"
+        />
       </a>
       <div class="item__body">
         <h2 class="item__name">{{ itemKey(id, 'NAME') | translate }}</h2>

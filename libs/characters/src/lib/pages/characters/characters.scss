@@ -134,7 +134,7 @@
     #0b0b12 100%
   );
 
-  lib-character-sprite {
+  lib-character-sprite:not(.modelled) {
     filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
   }
 }
@@ -158,7 +158,7 @@
     outline-offset: 2px;
   }
 
-  lib-character-sprite {
+  lib-character-sprite:not(.modelled) {
     filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.45));
   }
 }

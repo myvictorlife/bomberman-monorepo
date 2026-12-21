@@ -28,7 +28,7 @@ export function createArena3d(
   const calm =
     globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ??
     false;
-  const world = new ArenaWorld(canvas, { calm });
+  const world = new ArenaWorld(canvas, { calm, models: true });
   host.append(canvas);
 
   const sfx = new Sfx();

@@ -659,6 +659,9 @@ function paintFlame(ctx: Ctx, shape: FlameShape, frame: number): void {
 
 // ── power-ups ──────────────────────────────────────────────────────────────
 
+/** The light an item gives off, in its own colour. */
+export const itemGlow = (kind: PowerUpKind): string => PANEL[kind].glow;
+
 const PANEL: Record<PowerUpKind, { glow: string; from: string; to: string }> = {
   bomb: {
     glow: '#5fa8ff',

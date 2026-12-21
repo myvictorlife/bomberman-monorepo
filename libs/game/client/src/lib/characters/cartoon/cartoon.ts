@@ -77,6 +77,8 @@ export interface CartoonPose {
   blink?: number;
   /** Draw the character riding this mount; `null` or omitted is on foot. */
   mountId?: MountId | null;
+  /** `false` leaves the mount with nobody on it. */
+  rider?: boolean;
 }
 
 /** One frame of a character, on foot or on a mount, in 64 × 64 logical space. */
@@ -93,7 +95,7 @@ export function paintCartoonCharacter(ctx: Ctx, pose: CartoonPose): void {
         ...pose,
         frame: idle ? 0 : pose.frame,
         t: idle ? (pose.t ?? 0) + (pose.frame === 3 ? 0.45 : 1.35) : pose.t,
-        rider: true,
+        rider: pose.rider ?? true,
         riderBlink: pose.blink,
       },
       paintCharacter,

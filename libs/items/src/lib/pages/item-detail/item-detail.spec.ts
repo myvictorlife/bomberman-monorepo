@@ -14,6 +14,7 @@ import { Observable, of } from 'rxjs';
 import { ItemsStore } from '../../+state/items.store';
 import { ITEM_AUDIO, ItemAudio } from '../../services/item-audio';
 import { ITEM_PAINTER } from '../../services/item-painter';
+import { ITEM_STUDIO } from '../../services/item-studio';
 import { ItemDetail, itemKeys, keyCap } from './item-detail';
 
 class StubTranslateLoader implements TranslateLoader {
@@ -49,6 +50,7 @@ const factoryFor = (id: string, paint: ReturnType<typeof vi.fn>) =>
         useValue: { snapshot: { paramMap: convertToParamMap({ id }) } },
       },
       { provide: ITEM_PAINTER, useValue: paint },
+      { provide: ITEM_STUDIO, useValue: () => Promise.resolve(null) },
       provideTranslateService({
         loader: [{ provide: TranslateLoader, useClass: StubTranslateLoader }],
         lang: 'en',

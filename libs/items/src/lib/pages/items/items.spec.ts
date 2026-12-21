@@ -9,6 +9,7 @@ import { Observable, of } from 'rxjs';
 import { ItemsStore } from '../../+state/items.store';
 import { ITEM_AUDIO, ItemAudio } from '../../services/item-audio';
 import { ITEM_PAINTER } from '../../services/item-painter';
+import { ITEM_STUDIO } from '../../services/item-studio';
 import { Items } from './items';
 
 class StubTranslateLoader implements TranslateLoader {
@@ -34,6 +35,7 @@ describe('Items', () => {
       // The card is a link: give the test router somewhere to go.
       provideRouter([{ path: '**', children: [] }]),
       { provide: ITEM_PAINTER, useValue: paint },
+      { provide: ITEM_STUDIO, useValue: () => Promise.resolve(null) },
       { provide: ITEM_AUDIO, useValue: audio },
       provideTranslateService({
         loader: [{ provide: TranslateLoader, useClass: StubTranslateLoader }],

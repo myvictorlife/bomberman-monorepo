@@ -31,10 +31,39 @@ config file. Ordinary app-level additions are minor.
   (`libs/game/client/src/lib/three/figures`), and `FIGURES` requires one for
   every `CharacterId`. The match behind is played by the same models, lighter
   (`miniature`), walking, turning and riding the five mounts, 3D too
-  (`ArenaWorld`'s `models`). `/play` and `/online` keep the paintings.
+  (`ArenaWorld`'s `models`), and so are the 3D matches in `/play` and
+  `/online`, tipped back a little to face the camera. Someone who leaves the
+  room takes their model's memory with them (`Cast`).
   Every hand is modelled in one piece (`hand.ts` over `sculpt.ts`): four fingers
   and a thumb that grow out of the palm, with nails, darker in the folds. One
   shape each for a handle, a cup, a flat thing, a thumbs up and an open hand.
+- **The home's podium in 3D.** The top three stand as their own models on solid
+  steps, the winner under a gold crown; they follow the pointer and cheer.
+  `mountPodiumScene` builds the steps where the page keeps them, so the
+  numbers stay page text, and `lib-podium` takes `[bare]` to show only its
+  words. Without 3D the paintings stay.
+- **The home's mode cards show both views.** A Classic | 3D switch over them
+  redraws the online and offline matches (`mountDemoScene`), and is the same
+  choice `/play`, `/online` and the settings page read. The online card no
+  longer leaves a gap under its arena.
+- **The home's rules and power-ups in 3D.** The four rules are acted out on a
+  slice of the 3D arena (`mountBoardScene`), and the power-ups circle an open
+  crate as objects (`mountOrbitScene`, models in `figures/items.ts`).
+- **Every item in 3D.** In 3D matches they float over a pool of their own light
+  instead of standing as flat cards, the egg rocks and cracks, and a curse is
+  a skull overhead (`ItemProps`: one build per kind, cheap copies). The items
+  pages and the home's cards show the same models (`openItemStudio`,
+  `lib-item-picture`). The classic arena keeps its glass tiles.
+- **The arenas pages show both views.** The gallery's and each arena's live
+  match switch between the classic picture and 3D (`lib-view-switch`,
+  `lib-arena-screen`), the same choice the matches read.
+  `mountWhenNear` in `@libs/game-client` builds any of these scenes only when
+  it is about to scroll into view.
+- **The characters and mounts pages in 3D.** The stage, the eight poses and
+  the lists are the models, breathing, walking and turning on the
+  stage; the mounts' can be shown with or without its rider.
+  `openRiderStudio` draws them all onto plain canvases with one graphics
+  context. Without 3D the paintings stay.
 - **Your ping to the game server**, as bars and ms (`lib-ping`): in the home's
   presence pill, and on the online room's strip, timed every 5 s
   (`ArenaConnection.ping`). No server change.

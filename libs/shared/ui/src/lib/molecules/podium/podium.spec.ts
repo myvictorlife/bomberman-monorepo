@@ -24,12 +24,14 @@ const line = (
     [myId]="myId()"
     [size]="64"
     [variant]="variant()"
+    [bare]="bare()"
   />`,
 })
 class HostComponent {
   readonly entries = signal<PodiumLine[]>([]);
   readonly myId = signal<string | null>(null);
   readonly variant = signal<'card' | 'stage'>('card');
+  readonly bare = signal(false);
   readonly paint: PodiumPainter = vi.fn();
 }
 
@@ -146,5 +148,10 @@ describe('PodiumComponent', () => {
     spectator.component.variant.set('stage');
     spectator.detectChanges();
     expect(spectator.query('lib-podium')).toHaveClass('podium--stage');
+    expect(spectator.query('lib-podium')).not.toHaveClass('podium--bare');
+
+    spectator.component.bare.set(true);
+    spectator.detectChanges();
+    expect(spectator.query('lib-podium')).toHaveClass('podium--bare');
   });
 });

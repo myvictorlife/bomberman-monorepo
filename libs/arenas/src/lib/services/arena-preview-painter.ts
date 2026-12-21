@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { DemoVideos, paintArenaTile } from '@libs/game-client';
+import { DemoVideos, mountDemoScene, paintArenaTile } from '@libs/game-client';
 
 /** Something that plays the arena videos and can be stopped when the page is left. */
 export interface ArenaVideos {
@@ -16,6 +16,12 @@ export const ARENA_DEMO_VIDEOS = new InjectionToken<
 >('ARENA_DEMO_VIDEOS', {
   factory: () => (canvases) => new DemoVideos(canvases),
 });
+
+/** Plays the same match in 3D, or answers `null` where that cannot run. */
+export const ARENA_DEMO_SCENE = new InjectionToken<typeof mountDemoScene>(
+  'ARENA_DEMO_SCENE',
+  { factory: () => mountDemoScene },
+);
 
 export const ARENA_TILE_PAINTER = new InjectionToken<typeof paintArenaTile>(
   'ARENA_TILE_PAINTER',

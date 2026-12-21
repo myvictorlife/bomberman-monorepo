@@ -1,12 +1,4 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ARENA_THEMES, TEXTURE } from '@libs/game-client';
 import { findMap, MapId } from '@libs/game-core';
@@ -20,10 +12,9 @@ import {
 } from '@libs/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ArenasStore } from '../../+state/arenas.store';
-import {
-  ARENA_DEMO_VIDEOS,
-  ARENA_TILE_PAINTER,
-} from '../../services/arena-preview-painter';
+import { ArenaScreen } from '../../molecules/arena-screen/arena-screen';
+import { ViewSwitch } from '../../molecules/view-switch/view-switch';
+import { ARENA_TILE_PAINTER } from '../../services/arena-preview-painter';
 
 /** The tiles an arena is built from, in the order they are shown. */
 export const ARENA_PIECES = [
@@ -49,6 +40,8 @@ export const ARENA_PIECES = [
     ShowcaseSectionComponent,
     ShowcaseNoteComponent,
     SpriteTileComponent,
+    ArenaScreen,
+    ViewSwitch,
   ],
   templateUrl: './arena-detail.html',
   styleUrls: ['./arena-detail.scss'],
@@ -56,10 +49,7 @@ export const ARENA_PIECES = [
 })
 export class ArenaDetail {
   private readonly store = inject(ArenasStore);
-  private readonly play = inject(ARENA_DEMO_VIDEOS);
   private readonly paintTile = inject(ARENA_TILE_PAINTER);
-  private readonly preview =
-    viewChild.required<ElementRef<HTMLCanvasElement>>('preview');
 
   /** The guard on the route guarantees a known id. */
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') as MapId;
@@ -79,11 +69,6 @@ export class ArenaDetail {
 
   constructor() {
     this.store.select(this.id);
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const videos = this.play([this.preview().nativeElement]);
-      destroyRef.onDestroy(() => videos.stop());
-    });
   }
 
   mapKey(

@@ -7,15 +7,18 @@
       <p class="arenas__lead">{{ 'ARENAS.LEAD' | translate }}</p>
       <p class="arenas__live">{{ 'ARENAS.LIVE' | translate }}</p>
     </div>
-    <a
-      routerLink="/play"
-      [queryParams]="{ map: selected() }"
-      libButton
-      variant="primary"
-      data-testid="arenas-play"
-    >
-      {{ 'ARENAS.PLAY_SELECTED' | translate }}
-    </a>
+    <div class="arenas__actions">
+      <lib-view-switch data-testid="arenas-view" />
+      <a
+        routerLink="/play"
+        [queryParams]="{ map: selected() }"
+        libButton
+        variant="primary"
+        data-testid="arenas-play"
+      >
+        {{ 'ARENAS.PLAY_SELECTED' | translate }}
+      </a>
+    </div>
   </header>
 
   <ul class="arenas__grid" role="list">
@@ -34,13 +37,7 @@
         [attr.aria-pressed]="id === selected()"
         [attr.aria-label]="mapKey(id, 'NAME') | translate"
       >
-        <canvas
-          #preview
-          class="arena__preview"
-          [attr.data-map]="id"
-          [attr.data-video]="'arena:' + id"
-          aria-hidden="true"
-        ></canvas>
+        <lib-arena-screen [map]="id" aria-hidden="true" />
       </button>
       <div class="arena__body">
         <p class="arena__owner">{{ mapKey(id, 'OWNER') | translate }}</p>

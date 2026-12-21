@@ -49,8 +49,15 @@
 .item__stage {
   display: grid;
   place-items: center;
-  padding: var(--space-5);
-  background: #0b0d13; /* the arena floor */
+  min-height: 12rem;
+  padding: var(--space-4);
+  background:
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--glow, transparent) 26%, transparent),
+      transparent
+    ),
+    #0b0d13; /* the arena floor */
 
   &:focus-visible {
     outline: 2px solid var(--color-info);

@@ -107,6 +107,10 @@
     "PRESENCE_QUEUED": "{{queued}} na fila",
     "PRESENCE_WAITING": "esperando jogadores",
     "MODES_LEAD": "Online contra quem estiver por aí, offline com um amigo do lado, ou em grupo contra os bichos da cidade.",
+    "MODES_VIEW": "Visual da arena",
+    "MODES_VIEW_2D": "Normal",
+    "MODES_VIEW_3D": "3D",
+    "MODES_VIEW_HINT": "Vale para o Online e o Offline. As fases são sempre no visual normal.",
     "MODE_ONLINE_META": "Até 5 jogadores · pela internet",
     "MODE_ONLINE_CTA": "Entrar na fila",
     "MODE_LOCAL_META": "1 ou 2 jogadores · contra bots",
@@ -417,6 +421,9 @@
     "LIST": "As montarias",
     "ON_STAGE": "No palco",
     "RIDER": "Montada por {{name}}, seu personagem",
+    "ALONE": "Sem ninguém montado",
+    "RIDER_OFF": "Tirar o piloto",
+    "RIDER_ON": "Colocar o piloto",
     "TURN_HINT": "Clique para girar",
     "FACING": "Direção",
     "FACING_DOWN": "Frente",
@@ -460,6 +467,9 @@
     }
   },
   "ARENAS": {
+    "VIEW": "Visual da arena",
+    "VIEW_2D": "Normal",
+    "VIEW_3D": "3D",
     "TITLE": "Arenas",
     "LIVE": "As prévias são partidas ao vivo, jogadas pelas regras do jogo em cada arena.",
     "LEAD": "Onde a rodada acontece. Mesma grade 15 × 13 e as mesmas regras em todas; cada arena é um lugar com a própria arte e um momento especial. Escolha uma e jogue, ou compartilhe o link dela.",
@@ -587,7 +597,7 @@
     },
     "BOMB": {
       "NAME": "Bomba extra",
-      "DESC": "Um painel de vidro com uma bomba pequena e o pavio aceso.",
+      "DESC": "Uma bomba redonda com o pavio aceso.",
       "EFFECT": "Uma bomba a mais no campo ao mesmo tempo.",
       "NOTE_1_TITLE": "Azul é bomba",
       "NOTE_1": "O mesmo azul do contador de bombas do HUD, para o item e o número lerem como uma coisa só.",
@@ -598,7 +608,7 @@
     },
     "FIRE": {
       "NAME": "Fogo",
-      "DESC": "Um painel de vidro com uma chama.",
+      "DESC": "Uma labareda de três pontas.",
       "EFFECT": "As explosões alcançam uma casa a mais.",
       "NOTE_1_TITLE": "Laranja é alcance",
       "NOTE_1": "O degradê da própria chama, do amarelo ao vermelho, é o mesmo da explosão.",
@@ -609,7 +619,7 @@
     },
     "SPEED": {
       "NAME": "Patins",
-      "DESC": "Um painel de vidro com um raio.",
+      "DESC": "Um patim amarelo de rodas vermelhas. Na arena clássica, um raio.",
       "EFFECT": "Corra mais rápido pelos corredores.",
       "NOTE_1_TITLE": "Um raio, não uma bota",
       "NOTE_1": "Velocidade na linguagem atual: uma forma só, que lê em 64 px.",
@@ -621,7 +631,7 @@
     "PIERCE": {
       "NAME": "Bomba perfurante",
       "EFFECT": "O fogo das suas bombas atravessa os caixotes e queima todos no caminho.",
-      "DESC": "Um painel de vidro vermelho com um raio atravessando um caixote.",
+      "DESC": "Uma bomba vermelha cheia de espinhos. Na arena clássica, uma seta atravessando um caixote.",
       "NOTE_1_TITLE": "Vermelho é perigo",
       "NOTE_1": "A mesma cor que a bomba perfurante ganha na arena, para o item e a bomba lerem como uma coisa só.",
       "NOTE_2_TITLE": "Permanente",
@@ -632,7 +642,7 @@
     "REMOTE": {
       "NAME": "Controle remoto",
       "EFFECT": "Suas bombas não têm pavio. O botão de detonar (E para o jogador 1, / para o jogador 2) explode a mais antiga, quando você quiser.",
-      "DESC": "Um painel de vidro azul com um controle de antena e botão vermelho.",
+      "DESC": "Um controle azul com antena e botão vermelho.",
       "NOTE_1_TITLE": "Botão próprio",
       "NOTE_1": "Detonar tem tecla só dele: E para o jogador 1, / para o jogador 2. O botão de bomba continua soltando bomba, nunca detona; assim você detona quando quer, com quantas bombas tiver no chão.",
       "NOTE_2_TITLE": "Azul na arena",
@@ -643,7 +653,7 @@
     "VEST": {
       "NAME": "Colete",
       "EFFECT": "Por oito segundos o fogo não te alcança.",
-      "DESC": "Um painel de vidro verde-água com um escudo.",
+      "DESC": "Um colete verde-água com faixa refletiva. Na arena clássica, um escudo.",
       "NOTE_1_TITLE": "Pisca enquanto vale",
       "NOTE_1": "O personagem alterna branco e verde-água até acabar, e o HUD conta os segundos. Ninguém é pego de surpresa.",
       "NOTE_2_TITLE": "Protege o cavaleiro, não a montaria",
@@ -671,7 +681,7 @@
     "GLOVE": {
       "NAME": "Luva",
       "EFFECT": "Solte uma bomba e, antes de sair de cima dela, aperte a tecla de bomba de novo para pegá-la; aperte mais uma vez para jogá-la três casas à frente. De frente para um jogador colado em você, a tecla de bomba levanta ele: fica no alto por até dois segundos, e a tecla de bomba joga ele três casas, e ele cai tonto por um segundo. Bombas e jogadores voam por cima de tudo e voltam pelo outro lado da arena.",
-      "DESC": "Um vidro laranja com uma luva grande segurando uma bomba.",
+      "DESC": "Uma luva de couro laranja, aberta. Na arena clássica, ela segura uma bomba.",
       "NOTE_1_TITLE": "Mesma tecla, três usos",
       "NOTE_1": "Soltar, pegar, jogar: tudo na tecla de bomba. Nenhum botão novo para aprender; as regras decidem pelo lugar onde você está e pelo que você segura.",
       "NOTE_2_TITLE": "Por cima de tudo, pela borda",
@@ -682,7 +692,7 @@
     "KICK": {
       "NAME": "Chute",
       "EFFECT": "Ande contra uma bomba, de qualquer um, e ela pula uma casa. Com caixote, pedra ou outra bomba no caminho, ela pula por cima até a próxima casa livre.",
-      "DESC": "Um vidro roxo com um tênis chutando uma bomba.",
+      "DESC": "Um tênis roxo chutando uma bomba.",
       "NOTE_1_TITLE": "Sem botão",
       "NOTE_1": "É só andar. Esbarrar numa bomba do meio de uma casa é o chute; chute de novo para mandar mais longe.",
       "NOTE_2_TITLE": "Um pulo por vez",
@@ -697,7 +707,7 @@
     "WALLPASS": {
       "NAME": "Atravessa-blocos",
       "EFFECT": "Anda por dentro dos caixotes como se não estivessem ali. Pedras e paredes continuam paredes.",
-      "DESC": "Um vidro cor de tijolo com um vulto saindo da parede.",
+      "DESC": "Um fantasma saindo de uma parede de tijolos.",
       "NOTE_1_TITLE": "Esconderijo",
       "NOTE_1": "Dentro de um caixote o fogo não te alcança: a chama para no tijolo. Mas se o caixote explodir com você dentro, o próximo fogo já te pega.",
       "NOTE_2_TITLE": "Só nas fases, por enquanto",
@@ -708,7 +718,7 @@
     "FULLFIRE": {
       "NAME": "Fogo total",
       "EFFECT": "Leva o seu fogo direto para o máximo, 8 casas.",
-      "DESC": "Um vidro laranja com uma chama grande sobre um medidor cheio.",
+      "DESC": "Uma chama grande numa tocha dourada. Na arena clássica, sobre um medidor cheio.",
       "NOTE_1_TITLE": "Atalho",
       "NOTE_1": "Equivale a pegar todos os fogos de uma vez. Raro de propósito.",
       "NOTE_2_TITLE": "Cuidado com você",
@@ -719,7 +729,7 @@
     "POWERBOMB": {
       "NAME": "Superbomba",
       "EFFECT": "A primeira bomba de cada leva alcança o máximo de fogo; as outras usam o seu fogo normal.",
-      "DESC": "Um vidro vermelho com uma bomba grande brilhando por dentro.",
+      "DESC": "Uma bomba grande brilhando pelas emendas.",
       "NOTE_1_TITLE": "A primeira conta",
       "NOTE_1": "Só a bomba que você solta sem nenhuma outra sua no chão vira superbomba. Solte, espere explodir, e a próxima volta a ser super.",
       "NOTE_2_TITLE": "Os bots sabem",
@@ -730,7 +740,7 @@
     "SKULL": {
       "NAME": "Caveira",
       "EFFECT": "Uma maldição por 10 segundos: soltar bombas sem parar, não conseguir soltar, controles invertidos, lento, rápido demais ou pavio curto. Encostar em outro jogador passa a maldição para ele.",
-      "DESC": "Um vidro escuro com uma caveira pálida.",
+      "DESC": "Uma caveira pálida de olhos roxos.",
       "NOTE_1_TITLE": "Item ruim",
       "NOTE_1": "É o único item que atrapalha quem pega. Fica no chão como os outros: olhe antes de passar por cima.",
       "NOTE_2_TITLE": "Passa adiante",
@@ -741,7 +751,7 @@
     "CLOCK": {
       "NAME": "Relógio",
       "EFFECT": "Põe 30 segundos de volta no relógio — enquanto as paredes ainda não começaram a fechar.",
-      "DESC": "Um vidro azul com um relógio de ponteiros.",
+      "DESC": "Um despertador azul de ponteiros.",
       "NOTE_1_TITLE": "Fôlego",
       "NOTE_1": "Bom nas fases mais cheias de bichos, quando o tempo aperta.",
       "NOTE_2_TITLE": "Tarde demais",
@@ -752,7 +762,7 @@
     "ONEUP": {
       "NAME": "Vida extra",
       "EFFECT": "Mais uma vida na campanha.",
-      "DESC": "Um vidro rosa com um coração.",
+      "DESC": "Um coração.",
       "NOTE_1_TITLE": "Raro",
       "NOTE_1": "Aparece em poucas fases e na fase bônus.",
       "NOTE_2_TITLE": "Conta mesmo se você cair",

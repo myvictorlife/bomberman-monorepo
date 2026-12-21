@@ -50,6 +50,8 @@ export interface MountsState {
   selectedId: MountId;
   facing: Direction;
   walking: boolean;
+  /** Whether your character is on it, or the mount is shown alone. */
+  ridden: boolean;
   /** Index into {@link WALK_CYCLE} while walking. */
   step: number;
 }
@@ -58,6 +60,7 @@ export const initialMountsState: MountsState = {
   selectedId: (MOUNTS[0] as Mount).id,
   facing: 'down',
   walking: false,
+  ridden: true,
   step: 0,
 };
 
@@ -129,6 +132,10 @@ export const MountsStore = signalStore(
     },
     toggleWalking(): void {
       patchState(store, { walking: !store.walking(), step: 0 });
+    },
+    /** Puts the rider on the mount, or takes them off. */
+    toggleRider(): void {
+      patchState(store, { ridden: !store.ridden() });
     },
     /** Strike one of the poses around the stage: a side, standing or walking. */
     pose(facing: Direction, walking: boolean): void {

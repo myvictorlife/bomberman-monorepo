@@ -19,7 +19,6 @@ import {
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -53,15 +52,21 @@ import {
 } from '../skins/hd/themes';
 import { TEXTURE } from '../skins/texture-keys';
 import { Cast, CastPose } from './figures/cast';
+import { ItemProps } from './figures/item-props';
+import { roomReflection } from './reflection';
 import { solidLook, SolidLook, WORLD_LOOKS, WorldId } from './world-looks';
 
 const WALK_CYCLE = [1, 0, 2, 0];
+/** How far items tip towards the camera: more than people do. */
+const ITEM_LEAN = 0.72;
 /** Height of the border wall, where outsiders stand. */
 const WALL_TOP = 0.78;
 /** Height of a pillar or a crate. */
 const SOLID = 0.86;
 /** A figure's side on foot, in cells. */
 const FIGURE = 1.5;
+/** How much of the camera's tilt a model leans back by: its face shows, its feet stay down. */
+const MODEL_LEAN = 0.34;
 /** Pixels a figure is painted at. */
 const FIGURE_PIXELS = 192;
 /** Theme paintings are 64 units: four times that stays sharp up close. */
@@ -105,7 +110,7 @@ export interface WorldOptions {
   world?: WorldId;
   /** No shaking, no sparks drifting by. */
   calm?: boolean;
-  /** Players and mounts as 3D models instead of their paintings. */
+  /** Players, mounts and items as 3D models instead of their paintings. */
   models?: boolean;
 }
 
@@ -136,6 +141,8 @@ export class ArenaWorld {
   private readonly calm: boolean;
   private readonly world: WorldId | undefined;
   private readonly cast: Cast | null;
+  private readonly props: ItemProps | null = null;
+  private reflection: THREE.Texture | null = null;
 
   private readonly sky = new THREE.HemisphereLight('#dbe4f2', '#4a3526', 1);
   private readonly sun = new THREE.DirectionalLight('#f3efe6', 1);
@@ -201,7 +208,7 @@ export class ArenaWorld {
     this.calm = options.calm ?? false;
     this.world = options.world;
     this.cast = options.models
-      ? new Cast(this.scene, (thing) => this.own(thing), this.calm)
+      ? this.own(new Cast(this.scene, this.calm))
       : null;
     this.gl = new THREE.WebGLRenderer({
       canvas,
@@ -243,6 +250,16 @@ export class ArenaWorld {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 64, 64);
     });
+
+    if (options.models)
+      this.props = new ItemProps(
+        this.scene,
+        {
+          own: (thing) => this.own(thing),
+          environment: this.roomReflection(),
+        },
+        this.dot,
+      );
 
     this.burning = this.instances(
       this.boxShape,
@@ -386,7 +403,7 @@ export class ArenaWorld {
     this.syncMoment(state, time);
     this.syncTiles(state);
     this.syncBurning(state);
-    this.cast?.begin(time, dt);
+    this.cast?.begin(time, dt, this.pitch() * MODEL_LEAN);
     this.syncFigures(state);
     this.cast?.end();
     this.syncItems(state, time);
@@ -394,6 +411,20 @@ export class ArenaWorld {
     this.syncFire(state, time);
     this.syncPizzas(state);
     this.moveParticles(dt);
+  }
+
+  /**
+   * Has the graphics card get ready for `state` in the background, so the
+   * first frame does not hold the page up.
+   */
+  async warm(state: GameState): Promise<void> {
+    this.sync(state, [], 0, 0);
+    const target = this.gl.getRenderTarget();
+    // The programs depend on where they draw: the composer's own buffer.
+    this.gl.setRenderTarget(this.composer.readBuffer);
+    const ready = this.gl.compileAsync(this.scene, this.camera);
+    this.gl.setRenderTarget(target);
+    await ready;
   }
 
   render(dt: number): void {
@@ -539,12 +570,9 @@ export class ArenaWorld {
 
   /** A soft-lit room for glossy things to reflect. */
   roomReflection(): THREE.Texture {
-    const maker = new THREE.PMREMGenerator(this.gl);
-    const room = new RoomEnvironment();
-    const { texture } = this.own(maker.fromScene(room, 0.04));
-    room.dispose();
-    maker.dispose();
-    return texture;
+    return (this.reflection ??= roomReflection(this.gl, (thing) =>
+      this.own(thing),
+    ));
   }
 
   own<T extends { dispose(): void }>(thing: T): T {
@@ -1114,8 +1142,13 @@ export class ArenaWorld {
 
   /** Cut-outs lean back towards the camera, never quite flat on the floor. */
   private lean(): number {
+    return this.pitch() * 0.68;
+  }
+
+  /** How far the camera looks down, as a turn that would face it. */
+  private pitch(): number {
     this.v.copy(this.eye).sub(this.target).normalize();
-    return -Math.asin(Math.min(1, Math.max(0, this.v.y))) * 0.68;
+    return -Math.asin(Math.min(1, Math.max(0, this.v.y)));
   }
 
   /** How far up and back a leaning figure's head is, `along` it from the feet. */
@@ -1207,6 +1240,7 @@ export class ArenaWorld {
 
   private syncItems(state: GameState, time: number): void {
     for (const mesh of this.cards.values()) mesh.visible = false;
+    if (this.props) return this.syncProps(this.props, state, time);
     const art = previewTextures(document, state.mapId);
     const picture = (key: string) =>
       this.texture(key, () => art.get(key) ?? document.createElement('canvas'));
@@ -1239,6 +1273,49 @@ export class ArenaWorld {
         this.z(p.y) + 0.3 + back,
       );
     }
+  }
+
+  /** The items as objects: afloat over their own light, the egg on the floor. */
+  private syncProps(props: ItemProps, state: GameState, time: number): void {
+    const t = this.calm ? 0 : time;
+    const lean = this.pitch() * ITEM_LEAN;
+    props.begin(this.dark);
+    for (const { kind, col, row } of state.powerUps) {
+      const egg = kind === 'egg';
+      const stage = egg ? eggStage(state, col, row) : 0;
+      const phase = t * 3 + col + row;
+      props.place({
+        kind,
+        stage,
+        at: [
+          this.x(col),
+          egg ? 0.42 : 0.46 + Math.sin(phase) * 0.05,
+          this.z(row),
+        ],
+        size: egg ? 0.78 : 0.64,
+        medal: !egg,
+        lean: egg ? lean * 0.4 : lean,
+        // Swaying, never showing its back: it has to be read at a glance.
+        yaw: egg ? 0 : Math.sin(phase * 0.5) * 0.5,
+        tilt: egg ? Math.sin(phase * 1.6) * (0.05 + stage * 0.04) : 0,
+        pad: 0.02,
+      });
+    }
+    const [up, back] = this.overhead(1.3);
+    for (const p of state.players)
+      if (p.alive && p.curse && state.tick < p.curse.untilTick)
+        props.place({
+          kind: 'skull',
+          at: [
+            this.x(p.x),
+            up + 0.25 + Math.sin(t * 9) * 0.05,
+            this.z(p.y) + 0.3 + back,
+          ],
+          size: 0.42,
+          lean,
+          yaw: Math.sin(t * 4) * 0.4,
+        });
+    props.end();
   }
 
   private syncBombs(state: GameState, time: number): void {
@@ -1636,7 +1713,8 @@ function square(
   return canvas;
 }
 
-function paintWood(): HTMLCanvasElement {
+/** Planks in a frame: one side of a crate. */
+export function paintWood(): HTMLCanvasElement {
   return square(256, (ctx) => {
     const random = stream(5);
     ['#b87538', '#a96a30', '#bd7b3e', '#a3632b'].forEach((plank, i) => {

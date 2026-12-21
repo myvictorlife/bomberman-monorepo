@@ -8,10 +8,11 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { holdPicture, RiderStudio } from '@libs/game-client';
 import { MountId } from '@libs/game-core';
 import { MOUNT_PORTRAIT_PAINTER } from '../../services/mount-painter';
 
-/** The framed portrait of a mount, painted with the skin, for a card's head. */
+/** The portrait of a mount, for a card's head: in 3D with a `studio`, else painted with the skin. */
 @Component({
   selector: 'lib-mount-portrait',
   template:
@@ -31,16 +32,26 @@ export class MountPortrait {
 
   readonly mountId = input.required<MountId>();
   readonly size = input(48);
+  readonly studio = input<RiderStudio | null>(null);
 
   constructor() {
     afterRenderEffect(() => {
-      const canvas = this.paint(this.document, this.mountId(), 0, this.size());
+      const studio = this.studio();
+      const canvas = studio
+        ? this.document.createElement('canvas')
+        : this.paint(this.document, this.mountId(), 0, this.size());
+      if (studio)
+        holdPicture(canvas, this.host().nativeElement.firstElementChild);
       canvas.setAttribute('aria-hidden', 'true');
       canvas.dataset['mount'] = this.mountId();
       // Inserted at runtime, so the component's scoped styles never reach it.
       canvas.style.width = '100%';
       canvas.style.height = '100%';
       this.host().nativeElement.replaceChildren(canvas);
+      studio?.shoot(canvas, this.size(), {
+        mountId: this.mountId(),
+        close: true,
+      });
     });
   }
 }

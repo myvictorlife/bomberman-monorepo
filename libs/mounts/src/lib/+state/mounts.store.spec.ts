@@ -53,6 +53,17 @@ describe('MountsStore', () => {
     });
   });
 
+  it('takes the rider off the mount and puts them back', () => {
+    const store = createStore();
+    expect(store.ridden()).toBe(true);
+    store.toggleRider();
+    expect(store.ridden()).toBe(false);
+    store.select('pato');
+    expect(store.ridden()).toBe(false);
+    store.toggleRider();
+    expect(store.ridden()).toBe(true);
+  });
+
   it('turns a full circle, strikes a pose, and walks in the arena’s cycle', () => {
     const store = createStore();
 

@@ -1,5 +1,10 @@
 import { createGame, GameEvent, MAPS } from '@libs/game-core';
+import { mountBoardScene } from '../mount-board-scene';
+import { mountDemoScene } from '../mount-demo-scene';
+import { mountOrbitScene } from '../mount-orbit-scene';
+import { mountPodiumScene } from '../mount-podium-scene';
 import { mountTitleScene } from '../mount-title-scene';
+import { LOCAL_SCENE, ModeDemo } from '../preview/demo-scenes';
 import { eggStage } from '../skins/egg-stage';
 import { TEXTURE } from '../skins/texture-keys';
 import { canDraw3d } from '../webgl';
@@ -52,6 +57,37 @@ describe('mountTitleScene', () => {
     expect(await mountTitleScene(host, 'novato')).toBeNull();
     expect(host.childElementCount).toBe(0);
     getContext.mockRestore();
+  });
+});
+
+describe('the podium and the demo matches in 3D', () => {
+  it('answer null where 3D cannot run, leaving the page as it was', async () => {
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+    const host = document.createElement('div');
+    const boxes = vi.fn(() => []);
+    const guest = { place: 1, characterId: 'novato', slot: 0 } as const;
+    expect(await mountPodiumScene(host, [guest], boxes)).toBeNull();
+    expect(await mountDemoScene(host, 'local')).toBeNull();
+    expect(await mountDemoScene(host, 'nowhere')).toBeNull();
+    expect(await mountOrbitScene(host, ['bomb'])).toBeNull();
+    const board = { cols: 3, rows: 3, pillars: [], crates: [] };
+    expect(await mountBoardScene(host, board)).toBeNull();
+    expect(boxes).not.toHaveBeenCalled();
+    expect(host.childElementCount).toBe(0);
+    getContext.mockRestore();
+  });
+
+  it('hand each thing that happened over once', () => {
+    const demo = new ModeDemo(LOCAL_SCENE);
+    let events: GameEvent[] = [];
+    while (!events.length && !demo.finished) {
+      demo.step();
+      events = demo.takeEvents();
+    }
+    expect(events.length).toBeGreaterThan(0);
+    expect(demo.takeEvents()).toEqual([]);
   });
 });
 

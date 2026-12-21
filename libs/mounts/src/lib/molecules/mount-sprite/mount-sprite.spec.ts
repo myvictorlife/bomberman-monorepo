@@ -35,10 +35,7 @@ describe('MountSprite', () => {
       facing: 'down',
       frame: '0',
     });
-    expect(spectator.query('.sprite')).toHaveStyle({
-      width: '56px',
-      height: '56px',
-    });
+    expect(spectator.query('.sprite')).toHaveStyle({ width: '56px' });
 
     spectator.setInput({ facing: 'left', frame: 2 });
     expect(
@@ -50,8 +47,75 @@ describe('MountSprite', () => {
       facing: 'left',
       frame: 2,
       mountId: 'pato',
+      rider: true,
       slot: 0,
       size: 56,
     });
+  });
+
+  it('is photographed instead where there is a studio, turned and mid-step', () => {
+    const shoot = vi.fn();
+    spectator.setInput({
+      studio: { shoot, dispose: vi.fn() },
+      facing: 'right',
+      frame: 1,
+    });
+    const canvas = spectator.query('canvas') as HTMLCanvasElement;
+    expect(canvas.dataset).toMatchObject({ mount: 'pato', facing: 'right' });
+    expect(shoot).toHaveBeenLastCalledWith(canvas, 56, {
+      mountId: 'pato',
+      riderId: 'lia',
+      yaw: Math.PI / 2,
+      stride: Math.PI / 2,
+    });
+    expect(painted).toHaveLength(1);
+  });
+
+  it('leaves the mount alone when nobody rides, in 3D and painted', () => {
+    spectator.setInput('ridden', false);
+    expect(painted.at(-1)).toMatchObject({ mountId: 'pato', rider: false });
+    expect(
+      (spectator.query('canvas') as HTMLCanvasElement).dataset['character'],
+    ).toBe('none');
+    const shoot = vi.fn();
+    spectator.setInput('studio', { shoot, dispose: vi.fn() });
+    expect(shoot.mock.lastCall?.[2]).toMatchObject({
+      mountId: 'pato',
+      riderId: null,
+    });
+  });
+
+  it('keeps moving while live, and stops when it leaves', () => {
+    const frames: FrameRequestCallback[] = [];
+    const cancel = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) =>
+      frames.push(f),
+    );
+    vi.stubGlobal('cancelAnimationFrame', cancel);
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    try {
+      const shoot = vi.fn();
+      spectator.setInput({
+        studio: { shoot, dispose: vi.fn() },
+        live: true,
+        walking: true,
+        facing: 'left',
+      });
+      const before = shoot.mock.lastCall?.[2];
+      frames.at(-1)?.(performance.now() + 50);
+      const after = shoot.mock.lastCall?.[2];
+      expect(after.yaw).toBeLessThan(before.yaw);
+      expect(after.stride).toBeGreaterThan(before.stride);
+      spectator.fixture.destroy();
+      expect(cancel).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -10,6 +10,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   ARROW_KEYS,
   EGG_STAGES,
+  itemGlow,
   itemMoments,
   KeyBindings,
   QuipMoment,
@@ -24,13 +25,14 @@ import {
   ShowcaseNoteComponent,
   ShowcaseSectionComponent,
   SpritePainter,
-  SpriteTileComponent,
 } from '@libs/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ItemsStore } from '../../+state/items.store';
 import { hatchStage } from '../../items';
+import { ItemPicture } from '../../molecules/item-picture/item-picture';
 import { ITEM_AUDIO, itemEffects } from '../../services/item-audio';
 import { ITEM_PAINTER } from '../../services/item-painter';
+import { injectItemStudio } from '../../services/item-studio';
 
 /** How a Phaser key name reads on a keycap. */
 const KEY_CAPS: Record<string, string> = {
@@ -86,7 +88,7 @@ export function itemKeys(
     ShowcaseComponent,
     ShowcaseSectionComponent,
     ShowcaseNoteComponent,
-    SpriteTileComponent,
+    ItemPicture,
   ],
   templateUrl: './item-detail.html',
   styleUrls: ['./item-detail.scss'],
@@ -100,10 +102,15 @@ export class ItemDetail {
   /** Milliseconds of animation; only the egg's stage advances it. */
   private readonly clock = signal(0);
 
+  /** Draws the item in 3D; `null` keeps it painted. */
+  readonly studio = injectItemStudio();
+
   /** The guard on the route guarantees a known id. */
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get(
     'id',
   ) as PowerUpKind;
+  /** The light behind the item, in its own colour. */
+  readonly glow = itemGlow(this.id);
   readonly isEgg = this.id === 'egg';
   readonly others = this.store.items().filter((i) => i !== this.id);
   readonly mounts = MOUNTS.map((m) => m.id);

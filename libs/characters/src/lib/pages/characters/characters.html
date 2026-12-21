@@ -40,7 +40,11 @@
               [attr.data-character]="character.id"
               data-testid="characters-card"
             >
-              <lib-character-sprite [characterId]="character.id" [size]="72" />
+              <lib-character-sprite
+                [characterId]="character.id"
+                [size]="72"
+                [studio]="studio()"
+              />
               <span class="characters__card-text">
                 <span class="characters__card-name"
                   >{{ characterKey(character.id, 'NAME') | translate }}</span
@@ -115,6 +119,7 @@
             [frame]="pose.walking ? walkFrame() : 0"
             [mountId]="mountId()"
             [size]="56"
+            [studio]="studio()"
           />
         </button>
         }
@@ -128,9 +133,12 @@
           <lib-character-sprite
             [characterId]="selected().id"
             [facing]="facing()"
-            [frame]="frame()"
+            [frame]="studio() ? 0 : frame()"
             [mountId]="mountId()"
-            [size]="176"
+            [size]="studio() ? 300 : 176"
+            [studio]="studio()"
+            [live]="true"
+            [walking]="walking()"
           />
           <span class="characters__stage-hint" aria-hidden="true">
             {{ 'CHARACTERS.TURN_HINT' | translate }}
@@ -179,7 +187,11 @@
           [attr.data-mount]="mount.id"
           data-testid="characters-mount"
         >
-          <lib-mount-icon [mountId]="mount.id" [size]="36" />
+          <lib-mount-icon
+            [mountId]="mount.id"
+            [size]="36"
+            [studio]="studio()"
+          />
           <span>{{ mountKey(mount.id, 'NAME') | translate }}</span>
         </button>
         }

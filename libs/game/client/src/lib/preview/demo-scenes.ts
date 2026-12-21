@@ -4,6 +4,7 @@ import {
   createGame,
   DEFAULT_MAP_ID,
   Direction,
+  GameEvent,
   GameState,
   isMapId,
   MapId,
@@ -131,6 +132,12 @@ export class ModeDemo {
     for (const actor of this.scene.actors)
       inputs[actor.id] = this.inputFor(actor);
     tick(this.state, inputs);
+  }
+
+  /** What happened since the last call, for whoever draws sparks and shakes. */
+  takeEvents(): GameEvent[] {
+    // The rules replace the list each tick; a decided round leaves its last.
+    return this.state.events.splice(0);
   }
 
   /** Where the actor's script is: the step index, for tests. */

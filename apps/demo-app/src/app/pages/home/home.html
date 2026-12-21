@@ -8,6 +8,17 @@
       <p class="home-eyebrow">{{ 'HOME.MODES_EYEBROW' | translate }}</p>
       <h2 class="home-h2">{{ 'HOME.MODES_TITLE' | translate }}</h2>
       <p class="home-sub">{{ 'HOME.MODES_LEAD' | translate }}</p>
+      @if (canChooseView) {
+      <div class="home-view" data-testid="home-view">
+        <lib-segmented-control
+          [options]="viewOptions"
+          [value]="view()"
+          [label]="'HOME.MODES_VIEW' | translate"
+          (valueChange)="setView($event)"
+        />
+        <p class="home-view__hint">{{ 'HOME.MODES_VIEW_HINT' | translate }}</p>
+      </div>
+      }
       <ul class="home-modes mt-10" role="list">
         @for (mode of modes; track mode.titleKey) {
         <li
@@ -23,13 +34,11 @@
               data-testid="home-mode-teaser"
             />
             } @else {
-            <canvas
-              #modeVideo
-              [attr.data-video]="mode.video"
-              role="img"
-              [attr.aria-label]="mode.titleKey + '_VIDEO' | translate"
-              data-testid="home-mode-video"
-            ></canvas>
+            <app-mode-screen
+              [video]="mode.video"
+              [view]="view()"
+              [label]="mode.titleKey + '_VIDEO' | translate"
+            />
             }
           </div>
           <div class="home-mode__body">
@@ -119,7 +128,11 @@
         [kinds]="powerUpKinds"
         [active]="activePowerUp()"
       />
-      <ul class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-5" role="list">
+      <ul
+        #arsenal
+        class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        role="list"
+      >
         @for (powerUp of powerUps; track powerUp.kind) {
         <li
           class="home-card home-powerup"
@@ -131,6 +144,7 @@
             #sprite
             class="home-powerup__icon"
             [attr.data-sprites]="powerUpTexture(powerUp.kind)"
+            [attr.data-kind]="powerUp.kind"
             aria-hidden="true"
           ></canvas>
           <p class="home-card__title">{{ powerUp.titleKey | translate }}</p>

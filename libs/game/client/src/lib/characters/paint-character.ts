@@ -27,6 +27,8 @@ export interface CharacterFrame {
   slot?: number;
   /** Riding this mount instead of on foot. */
   mountId?: MountId | null;
+  /** `false` leaves the mount with nobody on it. */
+  rider?: boolean;
   /**
    * Rendered side, in CSS pixels: the canvas is painted at that size times
    * the screen's pixel ratio, so it stays sharp. Defaults to one tile.
@@ -79,6 +81,7 @@ export const paintCharacterFrame: CharacterPainter = (doc, frame) => {
     frame: frame.frame,
     slot: frame.slot ?? 0,
     mountId: frame.mountId ?? null,
+    rider: frame.rider,
   });
   rimLight(ctx, canvas.width / CHARACTER_TILE);
   return canvas;

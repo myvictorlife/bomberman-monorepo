@@ -29,7 +29,11 @@
             [attr.data-mount]="mount.id"
             data-testid="mounts-card"
           >
-            <lib-mount-portrait [mountId]="mount.id" [size]="56" />
+            <lib-mount-portrait
+              [mountId]="mount.id"
+              [size]="56"
+              [studio]="studio()"
+            />
             <span class="mounts__card-text">
               <span class="mounts__card-name"
                 >{{ key(mount.id, 'NAME') | translate }}</span
@@ -59,8 +63,9 @@
             {{ key(selected().id, 'NAME') | translate }}
           </h2>
           <p class="mounts__rider" data-testid="mounts-rider">
-            {{ 'MOUNTS.RIDER' | translate: { name: (characterKey(riderId()) |
-            translate) } }}
+            @if (ridden()) { {{ 'MOUNTS.RIDER' | translate: { name:
+            (characterKey(riderId()) | translate) } }} } @else { {{
+            'MOUNTS.ALONE' | translate }} }
           </p>
         </div>
       </div>
@@ -86,9 +91,11 @@
           <lib-mount-sprite
             [mountId]="selected().id"
             [riderId]="riderId()"
+            [ridden]="ridden()"
             [facing]="pose.facing"
             [frame]="pose.walking ? walkFrame() : 0"
             [size]="56"
+            [studio]="studio()"
           />
         </button>
         }
@@ -102,9 +109,13 @@
           <lib-mount-sprite
             [mountId]="selected().id"
             [riderId]="riderId()"
+            [ridden]="ridden()"
             [facing]="facing()"
-            [frame]="frame()"
-            [size]="176"
+            [frame]="studio() ? 0 : frame()"
+            [size]="studio() ? 300 : 176"
+            [studio]="studio()"
+            [live]="true"
+            [walking]="walking()"
           />
           <span class="mounts__stage-hint" aria-hidden="true"
             >{{ 'MOUNTS.TURN_HINT' | translate }}</span
@@ -116,9 +127,18 @@
         <button
           type="button"
           libButton
+          variant="secondary"
+          size="sm"
+          (click)="toggleRider()"
+          data-testid="mounts-ride"
+        >
+          {{ (ridden() ? 'MOUNTS.RIDER_OFF' : 'MOUNTS.RIDER_ON') | translate }}
+        </button>
+        <button
+          type="button"
+          libButton
           [variant]="walking() ? 'primary' : 'secondary'"
           size="sm"
-          class="mounts__walk"
           [attr.aria-pressed]="walking()"
           (click)="toggleWalking()"
           data-testid="mounts-walk"

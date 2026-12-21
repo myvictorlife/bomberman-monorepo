@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { CharacterSelectionService } from '@libs/character-select';
-import { CharacterFrame } from '@libs/game-client';
+import { CharacterFrame, RiderStudio } from '@libs/game-client';
 import { CharacterId, MountId } from '@libs/game-core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -11,12 +11,14 @@ import {
   MOUNT_SPRITE_PAINTER,
 } from '../../services/mount-painter';
 import { MOUNT_VIDEOS } from '../../services/mount-videos';
+import { RIDER_STUDIO } from '../../services/rider-studio';
 import { Mounts, WALK_STEP_MS } from './mounts';
 
 describe('Mounts', () => {
   let spectator: Spectator<Mounts>;
   let played: HTMLCanvasElement[] = [];
   const stop = vi.fn();
+  let studio: RiderStudio | null = null;
   const riderId = signal<CharacterId>('lia');
 
   const createComponent = createComponentFactory({
@@ -43,6 +45,7 @@ describe('Mounts', () => {
           return canvas;
         },
       },
+      { provide: RIDER_STUDIO, useValue: () => Promise.resolve(studio) },
       {
         provide: MOUNT_VIDEOS,
         useValue: (canvases: readonly HTMLCanvasElement[]) => {
@@ -190,8 +193,30 @@ describe('Mounts', () => {
     }
   });
 
+  it('shows the mount alone when the rider is taken off', () => {
+    const button = '[data-testid="mounts-ride"]';
+    expect(spectator.query(button)).toHaveText('MOUNTS.RIDER_OFF');
+    spectator.click(button);
+    expect(stage().dataset['character']).toBe('none');
+    expect(spectator.query('[data-testid="mounts-rider"]')).toHaveText(
+      'MOUNTS.ALONE',
+    );
+    spectator.click(button);
+    expect(stage().dataset['character']).toBe('lia');
+  });
+
   it('stops the videos when the page is left', () => {
     spectator.fixture.destroy();
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the 3D studio with the page, even one that opened too late', async () => {
+    const dispose = vi.fn();
+    studio = { shoot: vi.fn(), dispose };
+    const late = createComponent();
+    late.fixture.destroy();
+    await Promise.resolve();
+    studio = null;
+    expect(dispose).toHaveBeenCalledTimes(1);
   });
 });

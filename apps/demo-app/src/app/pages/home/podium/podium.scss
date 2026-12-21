@@ -2,9 +2,20 @@
   display: block;
 }
 
-.podium-board {
-  display: block;
+.podium-stage {
+  position: relative;
   margin-top: var(--space-10);
+}
+
+/* Behind the words, and a little wider than them: elbows need the room. */
+.podium-stage__scene {
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-4));
+}
+
+.podium-board {
+  position: relative;
+  display: block;
 }
 
 .podium__actions,

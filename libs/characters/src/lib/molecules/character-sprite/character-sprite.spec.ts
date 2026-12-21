@@ -40,10 +40,7 @@ describe('CharacterSprite', () => {
     const canvas = spectator.query('canvas');
     expect(canvas).toHaveAttribute('data-facing', 'down');
     expect(canvas).toHaveAttribute('data-character', 'faisca');
-    expect(spectator.query('.sprite')).toHaveStyle({
-      width: '96px',
-      height: '96px',
-    });
+    expect(spectator.query('.sprite')).toHaveStyle({ width: '96px' });
     expect(canvas).toHaveStyle({ width: '100%', height: '100%' });
   });
 
@@ -66,5 +63,23 @@ describe('CharacterSprite', () => {
     });
     expect(spectator.queryAll('canvas')).toHaveLength(1);
     expect(spectator.query('canvas')).toHaveAttribute('data-mount', 'pato');
+  });
+
+  it('is photographed instead where there is a studio, on foot and mid-step', () => {
+    const shoot = vi.fn();
+    spectator.setInput({
+      studio: { shoot, dispose: vi.fn() },
+      facing: 'left',
+      frame: 2,
+    });
+    const canvas = spectator.query('canvas');
+    expect(canvas).toHaveAttribute('data-facing', 'left');
+    expect(shoot).toHaveBeenLastCalledWith(canvas, 96, {
+      mountId: null,
+      riderId: 'faisca',
+      yaw: -Math.PI / 2,
+      stride: -Math.PI / 2,
+    });
+    expect(painted).toHaveLength(1);
   });
 });

@@ -107,6 +107,10 @@
     "PRESENCE_QUEUED": "{{queued}} in line",
     "PRESENCE_WAITING": "waiting for players",
     "MODES_LEAD": "Online against whoever is around, offline with a friend beside you, or as a group against the city's creatures.",
+    "MODES_VIEW": "Arena view",
+    "MODES_VIEW_2D": "Classic",
+    "MODES_VIEW_3D": "3D",
+    "MODES_VIEW_HINT": "For Online and Offline. Stages are always drawn in the classic view.",
     "MODE_ONLINE_META": "Up to 5 players · over the internet",
     "MODE_ONLINE_CTA": "Join the queue",
     "MODE_LOCAL_META": "1 or 2 players · against bots",
@@ -417,6 +421,9 @@
     "LIST": "The mounts",
     "ON_STAGE": "On stage",
     "RIDER": "Ridden by {{name}}, your character",
+    "ALONE": "With nobody riding",
+    "RIDER_OFF": "Take the rider off",
+    "RIDER_ON": "Put the rider on",
     "TURN_HINT": "Click to turn",
     "FACING": "Facing",
     "FACING_DOWN": "Front",
@@ -460,6 +467,9 @@
     }
   },
   "ARENAS": {
+    "VIEW": "Arena view",
+    "VIEW_2D": "Classic",
+    "VIEW_3D": "3D",
     "TITLE": "Arenas",
     "LIVE": "The previews are live matches, played by the game's rules on each arena.",
     "LEAD": "Where a round is played. Same 15 × 13 grid and the same rules everywhere; each arena is a place with its own look and one special moment. Pick one and play, or share its link.",
@@ -587,7 +597,7 @@
     },
     "BOMB": {
       "NAME": "Extra bomb",
-      "DESC": "A glass tile with a small bomb and a lit fuse.",
+      "DESC": "A round bomb with a lit fuse.",
       "EFFECT": "One more bomb on the field at a time.",
       "NOTE_1_TITLE": "Blue means bombs",
       "NOTE_1": "The same blue as the HUD’s bomb counter, so the pickup and the number read as one thing.",
@@ -598,7 +608,7 @@
     },
     "FIRE": {
       "NAME": "Fire",
-      "DESC": "A glass tile with a flame.",
+      "DESC": "A flame with three tongues.",
       "EFFECT": "Explosions reach one tile further.",
       "NOTE_1_TITLE": "Orange means reach",
       "NOTE_1": "The flame’s own gradient, from yellow to red, is the one the blast uses.",
@@ -609,7 +619,7 @@
     },
     "SPEED": {
       "NAME": "Skates",
-      "DESC": "A glass tile with a lightning bolt.",
+      "DESC": "A yellow skate on red wheels. In the classic arena, a lightning bolt.",
       "EFFECT": "Run faster through the corridors.",
       "NOTE_1_TITLE": "A bolt, not a boot",
       "NOTE_1": "Speed in the modern idiom: one shape that reads at 64 px.",
@@ -621,7 +631,7 @@
     "PIERCE": {
       "NAME": "Piercing bomb",
       "EFFECT": "The flame of your bombs goes through crates and burns every one in its path.",
-      "DESC": "A red glass tile with a bolt going through a crate.",
+      "DESC": "A red bomb covered in spikes. In the classic arena, an arrow going through a crate.",
       "NOTE_1_TITLE": "Red is danger",
       "NOTE_1": "The same colour a piercing bomb gets in the arena, so the item and the bomb read as one thing.",
       "NOTE_2_TITLE": "Permanent",
@@ -632,7 +642,7 @@
     "REMOTE": {
       "NAME": "Remote control",
       "EFFECT": "Your bombs have no fuse. The detonate button (E for player 1, / for player 2) sets off the oldest, whenever you want.",
-      "DESC": "A blue glass tile with a remote: antenna and red button.",
+      "DESC": "A blue remote with an antenna and a red button.",
       "NOTE_1_TITLE": "Its own button",
       "NOTE_1": "Detonating has a key of its own: E for player 1, / for player 2. The bomb button still only drops bombs, never detonates, so you set them off when you choose, however many are down.",
       "NOTE_2_TITLE": "Blue in the arena",
@@ -643,7 +653,7 @@
     "VEST": {
       "NAME": "Vest",
       "EFFECT": "For eight seconds fire cannot reach you.",
-      "DESC": "A teal glass tile with a shield.",
+      "DESC": "A teal vest with a reflective stripe. In the classic arena, a shield.",
       "NOTE_1_TITLE": "Flickers while it lasts",
       "NOTE_1": "The character alternates white and teal until it runs out, and the HUD counts the seconds. Nobody is caught off guard.",
       "NOTE_2_TITLE": "Protects the rider, not the mount",
@@ -671,7 +681,7 @@
     "GLOVE": {
       "NAME": "Glove",
       "EFFECT": "Drop a bomb and, before stepping off it, press the bomb key again to pick it up; press once more to throw it three tiles ahead. Facing a player right next to you, the bomb key lifts them instead: they ride overhead for up to two seconds, and the bomb key throws them three tiles, landing dizzy for a second. Bombs and players fly over anything and come back in on the other side of the arena.",
-      "DESC": "An orange glass tile with a big glove holding a bomb up.",
+      "DESC": "An orange leather glove, open. In the classic arena, it holds a bomb up.",
       "NOTE_1_TITLE": "Same key, three uses",
       "NOTE_1": "Drop, pick up, throw: all on the bomb key. No new button to learn, and the rules decide from where you stand and what you hold.",
       "NOTE_2_TITLE": "Over anything, round the edge",
@@ -682,7 +692,7 @@
     "KICK": {
       "NAME": "Kick",
       "EFFECT": "Walk into a bomb, anyone’s, and it hops one tile on. With a crate, stone or another bomb in the way, it jumps over to the next free tile.",
-      "DESC": "A purple glass tile with a sneaker kicking a bomb.",
+      "DESC": "A purple shoe kicking a bomb.",
       "NOTE_1_TITLE": "No button",
       "NOTE_1": "You only walk. Bumping into a bomb from the middle of a tile is the kick; kick again to send it further.",
       "NOTE_2_TITLE": "One hop at a time",
@@ -697,7 +707,7 @@
     "WALLPASS": {
       "NAME": "Wall pass",
       "EFFECT": "Walk through crates as if they were not there. Stone and walls are still walls.",
-      "DESC": "A brick-coloured glass with a figure stepping out of a wall.",
+      "DESC": "A ghost stepping out of a brick wall.",
       "NOTE_1_TITLE": "A hiding place",
       "NOTE_1": "Inside a crate the fire cannot reach you: the flame stops at the brick. But once the crate blows up, the next flame gets you.",
       "NOTE_2_TITLE": "Stages only, for now",
@@ -708,7 +718,7 @@
     "FULLFIRE": {
       "NAME": "Full fire",
       "EFFECT": "Takes your fire straight to the limit, 8 cells.",
-      "DESC": "An orange glass with a big flame over a full gauge.",
+      "DESC": "A big flame in a golden torch. In the classic arena, over a full gauge.",
       "NOTE_1_TITLE": "A shortcut",
       "NOTE_1": "Worth every fire item at once. Rare on purpose.",
       "NOTE_2_TITLE": "Mind yourself",
@@ -719,7 +729,7 @@
     "POWERBOMB": {
       "NAME": "Power bomb",
       "EFFECT": "The first bomb of each volley reaches as far as fire goes; the rest use your normal fire.",
-      "DESC": "A red glass with a big bomb glowing inside.",
+      "DESC": "A big bomb glowing through its seams.",
       "NOTE_1_TITLE": "The first one counts",
       "NOTE_1": "Only a bomb dropped with none of yours on the ground is a power bomb. Drop, wait for it to go off, and the next one is a power bomb again.",
       "NOTE_2_TITLE": "The bots know",
@@ -730,7 +740,7 @@
     "SKULL": {
       "NAME": "Skull",
       "EFFECT": "A curse for 10 seconds: dropping bombs non-stop, not being able to drop any, reversed controls, slow, too fast, or a short fuse. Touching another player passes it on.",
-      "DESC": "A dark glass with a pale skull.",
+      "DESC": "A pale skull with purple eyes.",
       "NOTE_1_TITLE": "A bad item",
       "NOTE_1": "The only item that hurts whoever picks it up. It lies on the floor like the others: look before you step on it.",
       "NOTE_2_TITLE": "Pass it on",
@@ -741,7 +751,7 @@
     "CLOCK": {
       "NAME": "Clock",
       "EFFECT": "Puts 30 seconds back on the clock — while the walls have not started closing.",
-      "DESC": "A blue glass with a clock face.",
+      "DESC": "A blue alarm clock.",
       "NOTE_1_TITLE": "A breather",
       "NOTE_1": "Handy in the busiest stages, when time runs short.",
       "NOTE_2_TITLE": "Too late",
@@ -752,7 +762,7 @@
     "ONEUP": {
       "NAME": "Extra life",
       "EFFECT": "One more life in the campaign.",
-      "DESC": "A pink glass with a heart.",
+      "DESC": "A heart.",
       "NOTE_1_TITLE": "Rare",
       "NOTE_1": "Found in few stages and in the bonus stage.",
       "NOTE_2_TITLE": "It counts even if you fall",

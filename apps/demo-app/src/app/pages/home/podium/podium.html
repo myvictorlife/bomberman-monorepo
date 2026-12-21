@@ -1,10 +1,19 @@
 @if (status() === 'ready') {
-<lib-podium
-  class="podium-board"
-  variant="stage"
-  [entries]="entries()"
-  [paint]="paint"
-/>
+<div class="podium-stage">
+  <div
+    #scene
+    class="podium-stage__scene"
+    aria-hidden="true"
+    data-testid="podium-scene"
+  ></div>
+  <lib-podium
+    class="podium-board"
+    variant="stage"
+    [entries]="entries()"
+    [paint]="paint"
+    [bare]="modelled()"
+  />
+</div>
 <div class="podium__actions">
   <a routerLink="/online" libButton variant="secondary" size="md"
     >{{ 'HOME.PODIUM_SEE_ALL' | translate }}</a

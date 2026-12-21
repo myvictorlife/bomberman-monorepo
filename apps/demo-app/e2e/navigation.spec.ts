@@ -207,7 +207,7 @@ test.describe('navigation', () => {
     await expect(page.locator('h1')).toBeVisible();
     await page.locator('[data-testid="item-hatch"]').click();
     await expect(
-      page.locator('[data-testid="item-stage"] canvas'),
+      page.locator('[data-testid="item-stage"] canvas:visible'),
     ).toBeVisible();
 
     await page.goto('/items/sword');

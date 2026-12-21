@@ -11,13 +11,21 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DemoVideos, paintSprites, TEXTURE } from '@libs/game-client';
+import { canDraw3d, paintSprites, TEXTURE } from '@libs/game-client';
 import { PowerUpKind } from '@libs/game-core';
 import { ANALYTICS } from '@libs/analytics';
-import { ButtonComponent, VirtualGamepadComponent } from '@libs/ui';
+import {
+  ButtonComponent,
+  SegmentedControlComponent,
+  SegmentedControlOption,
+  VirtualGamepadComponent,
+} from '@libs/ui';
+import { ArenaView, ViewSettingsService } from '@libs/view-settings';
 import { TranslatePipe } from '@ngx-translate/core';
+import { shootPowerUps } from './shoot-power-ups';
 import { IntroComponent } from './intro/intro';
 import { CampaignTeaserComponent } from './campaign-teaser/campaign-teaser';
+import { ModeScreenComponent } from './mode-screen/mode-screen';
 import { PodiumComponent } from './podium/podium';
 import { RulesBoardComponent } from './rules-board/rules-board';
 import { PodiumSceneComponent } from './podium-scene/podium-scene';
@@ -68,6 +76,8 @@ interface ControlScheme {
     TranslatePipe,
     IntroComponent,
     CampaignTeaserComponent,
+    ModeScreenComponent,
+    SegmentedControlComponent,
     RulesBoardComponent,
     PodiumComponent,
     PodiumSceneComponent,
@@ -82,11 +92,22 @@ export class HomePage {
   private readonly analytics = inject(ANALYTICS);
   private readonly sprites =
     viewChildren<ElementRef<HTMLCanvasElement>>('sprite');
-  private readonly videos =
-    viewChildren<ElementRef<HTMLCanvasElement>>('modeVideo');
+  private readonly views = inject(ViewSettingsService);
   private readonly podium = viewChild.required(PodiumComponent);
   /** Whether the podium has something to show; `off` hides its section. */
   readonly podiumStatus = computed(() => this.podium().status());
+
+  /** How the online and offline cards are drawn, and the matches they lead to. */
+  readonly view = this.views.view;
+  readonly canChooseView = canDraw3d();
+  readonly viewOptions: readonly SegmentedControlOption<ArenaView>[] = [
+    { value: '2d', labelKey: 'HOME.MODES_VIEW_2D' },
+    { value: '3d', labelKey: 'HOME.MODES_VIEW_3D' },
+  ];
+
+  setView(view: ArenaView): void {
+    this.views.setView(view);
+  }
 
   /** A mode card was opened. */
   trackMode(mode: GameMode['video']): void {
@@ -207,18 +228,27 @@ export class HomePage {
   /** The power-up whose card is pointed at; the orbit turns it to the front. */
   readonly activePowerUp = signal<PowerUpKind | null>(null);
 
+  private readonly arsenal =
+    viewChild.required<ElementRef<HTMLElement>>('arsenal');
+
   constructor() {
+    const destroyRef = inject(DestroyRef);
     // Canvas only exists in a browser; every paint is synchronous and the
     // textures are painted once, then shared by all the small canvases.
-    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       for (const sprite of this.sprites()) {
         const keys = sprite.nativeElement.dataset['sprites']?.split(',') ?? [];
         paintSprites(sprite.nativeElement, keys);
       }
-      // The mode cards and the phone play little matches, run by the rules themselves.
-      const videos = new DemoVideos(this.videos().map((v) => v.nativeElement));
-      destroyRef.onDestroy(() => videos.stop());
+      destroyRef.onDestroy(
+        shootPowerUps(
+          this.arsenal().nativeElement,
+          this.sprites().flatMap(({ nativeElement: canvas }) => {
+            const kind = canvas.dataset['kind'] as PowerUpKind | undefined;
+            return kind ? [{ canvas, kind }] : [];
+          }),
+        ),
+      );
     });
   }
 }

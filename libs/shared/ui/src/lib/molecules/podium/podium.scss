@@ -175,20 +175,20 @@
   }
 
   .podium__step {
-    --block-height: 5.5rem;
+    --block-height: 6.75rem;
   }
 
   .podium__step--1 {
-    --block-height: 10rem;
+    --block-height: 11.25rem;
   }
 
   .podium__step--2 {
-    --block-height: 7.5rem;
+    --block-height: 8.75rem;
   }
 
   .podium__figure {
     order: 1;
-    width: clamp(5rem, 30cqw, 10rem);
+    width: clamp(5rem, 31cqw, 12rem);
     margin: var(--space-2) 0 0;
     border-radius: 0;
     background: radial-gradient(
@@ -200,7 +200,7 @@
   }
 
   .podium__step--1 .podium__figure {
-    width: clamp(5.5rem, 34cqw, 11.5rem);
+    width: clamp(5.5rem, 36cqw, 14rem);
     animation: podium-hop 1.1s ease-in-out infinite alternate;
   }
 
@@ -235,6 +235,26 @@
 
   .podium__place {
     font-size: clamp(2rem, 7cqw, 3rem);
+  }
+}
+
+:host(.podium--stage.podium--bare) {
+  .podium__sprite,
+  .podium__crown {
+    visibility: hidden;
+  }
+
+  .podium__figure,
+  .podium__block {
+    background: none;
+  }
+
+  .podium__block {
+    border-color: transparent;
+  }
+
+  .podium__step--1 .podium__figure {
+    animation: none;
   }
 }
 

@@ -11,7 +11,9 @@ const SIZE = 0.43;
 /** Brighter than the scene says, to stand out from the crates at night. */
 const LIGHT = 1.45;
 /** The height of a figure's seat, from its own feet. */
-const SEAT = 0.6;
+export const SEAT = 0.6;
+/** Out of sight this long, in seconds, someone has left: their model goes. */
+const GONE = 20;
 const TURN: Record<Direction, number> = {
   down: 0,
   right: Math.PI / 2,
@@ -36,40 +38,54 @@ export interface CastPose {
   glow?: number;
 }
 
+interface Made<T> {
+  readonly key: string;
+  readonly mini: Miniature<T>;
+  free(): void;
+}
+
 /** One player's place: what moves, tips and turns, whoever stands on it. */
 interface Spot {
   readonly root: THREE.Group;
   readonly turned: THREE.Group;
   yaw: number;
   stride: number;
-  person: { key: string; mini: Miniature<Figure3d> } | null;
-  mount: { key: string; mini: Miniature<Mount3d> } | null;
+  seenAt: number;
+  person: Made<Figure3d> | null;
+  mount: Made<Mount3d> | null;
+  /** Every mount they rode so far. */
+  readonly stable: Map<string, Made<Mount3d>>;
 }
 
 /** The players of an arena as 3D models, on foot or riding. */
 export class Cast {
   private readonly spots = new Map<string, Spot>();
-  private readonly people = new Map<string, Miniature<Figure3d>>();
-  private readonly mounts = new Map<string, Miniature<Mount3d>>();
   private readonly seen = new Set<string>();
   private time = 0;
   private dt = 0;
+  private lean = 0;
 
   constructor(
     private readonly scene: THREE.Scene,
-    private readonly own: Workshop['own'],
     private readonly calm: boolean,
   ) {}
 
-  begin(time: number, dt: number): void {
+  /** `lean` tips everyone back, in radians: faces for a camera high above. */
+  begin(time: number, dt: number, lean = 0): void {
+    this.lean = lean;
     this.time = time;
     this.dt = dt;
     this.seen.clear();
   }
 
-  /** Hides whoever was not placed since `begin`. */
+  /** Hides whoever was not placed since `begin`, and lets go of who left. */
   end(): void {
-    for (const [id, { root }] of this.spots) root.visible = this.seen.has(id);
+    for (const [id, spot] of this.spots) {
+      const here = this.seen.has(id);
+      spot.root.visible = here;
+      if (here) spot.seenAt = this.time;
+      else if (this.time - spot.seenAt > GONE) this.dismiss(id);
+    }
   }
 
   place(id: string, pose: CastPose, dark: number): void {
@@ -79,7 +95,7 @@ export class Cast {
     const { root, turned } = spot;
     const [sx, sy] = pose.scale ?? [1, 1];
     root.position.set(...pose.at);
-    root.rotation.z = pose.turn ?? 0;
+    root.rotation.set(this.lean, 0, pose.turn ?? 0);
     root.scale.set(sx * SIZE, sy * SIZE, sx * SIZE);
 
     // The short way round to where it faces.
@@ -88,8 +104,8 @@ export class Cast {
     spot.yaw += this.calm ? away : away * (1 - Math.exp(-dt * 16));
     turned.rotation.y = spot.yaw;
 
-    const person = this.dress(spot, id, pose);
-    const mount = this.saddle(spot, id, pose);
+    const person = this.dress(spot, pose);
+    const mount = this.saddle(spot, pose);
     if (pose.walking) spot.stride += dt * 13;
     const stride = pose.walking ? spot.stride : undefined;
     const upset = pose.frame === FRAME_CHEER || pose.frame === FRAME_SCARED;
@@ -114,6 +130,10 @@ export class Cast {
     }
   }
 
+  dispose(): void {
+    for (const id of [...this.spots.keys()]) this.dismiss(id);
+  }
+
   private spot(id: string): Spot {
     let spot = this.spots.get(id);
     if (!spot) {
@@ -121,50 +141,83 @@ export class Cast {
       const turned = new THREE.Group();
       root.add(turned);
       this.scene.add(root);
-      spot = { root, turned, yaw: 0, stride: 0, person: null, mount: null };
+      spot = {
+        root,
+        turned,
+        yaw: 0,
+        stride: 0,
+        seenAt: this.time,
+        person: null,
+        mount: null,
+        stable: new Map(),
+      };
       this.spots.set(id, spot);
     }
     return spot;
   }
 
-  private dress(spot: Spot, id: string, pose: CastPose): Miniature<Figure3d> {
+  private dismiss(id: string): void {
+    const spot = this.spots.get(id);
+    if (!spot) return;
+    spot.root.removeFromParent();
+    spot.person?.free();
+    for (const mount of spot.stable.values()) mount.free();
+    this.spots.delete(id);
+  }
+
+  private dress(spot: Spot, pose: CastPose): Miniature<Figure3d> {
     const { characterId, team } = pose;
-    const key = `${id}:${characterId}:${team}`;
+    const key = `${characterId}:${team}`;
     if (spot.person?.key !== key) {
       spot.person?.mini.model.group.removeFromParent();
-      let mini = this.people.get(key);
-      if (!mini) {
-        mini = miniature(FIGURES[characterId], this.own, team);
-        this.people.set(key, mini);
-      }
-      spot.turned.add(mini.model.group);
-      spot.person = { key, mini };
+      spot.person?.free();
+      spot.person = make(key, FIGURES[characterId], team);
+      spot.turned.add(spot.person.mini.model.group);
     }
     return spot.person.mini;
   }
 
-  private saddle(
-    spot: Spot,
-    id: string,
-    pose: CastPose,
-  ): Miniature<Mount3d> | null {
+  private saddle(spot: Spot, pose: CastPose): Miniature<Mount3d> | null {
     const { mountId, team } = pose;
-    const key = mountId ? `${id}:${mountId}:${team}` : null;
+    const key = mountId ? `${mountId}:${team}` : null;
     if ((spot.mount?.key ?? null) !== key) {
       spot.mount?.mini.model.group.removeFromParent();
       spot.mount = null;
       if (mountId && key) {
-        let mini = this.mounts.get(key);
-        if (!mini) {
-          mini = miniature(MOUNTS_3D[mountId], this.own, team);
-          this.mounts.set(key, mini);
-        }
-        spot.turned.add(mini.model.group);
-        spot.mount = { key, mini };
+        // Kept once built: mounts are lost and found again all match long.
+        const mount =
+          spot.stable.get(key) ?? make(key, MOUNTS_3D[mountId], team);
+        spot.stable.set(key, mount);
+        spot.turned.add(mount.mini.model.group);
+        spot.mount = mount;
       }
     }
     return spot.mount?.mini ?? null;
   }
+}
+
+/** Builds a miniature that knows how to give back all it was made of. */
+function make<T extends { readonly group: THREE.Group }>(
+  key: string,
+  build: (shop: Workshop) => T,
+  team: number,
+): Made<T> {
+  const things: { dispose(): void }[] = [];
+  const mini = miniature(
+    build,
+    (thing) => {
+      things.push(thing);
+      return thing;
+    },
+    team,
+  );
+  return {
+    key,
+    mini,
+    free: () => {
+      for (const thing of things) thing.dispose();
+    },
+  };
 }
 
 const shade = new THREE.Color();

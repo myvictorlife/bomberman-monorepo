@@ -3,12 +3,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
-import { paintPowerUpIcon } from '@libs/game-client';
+import {
+  mountOrbitScene,
+  OrbitScene,
+  paintPowerUpIcon,
+  mountWhenNear,
+} from '@libs/game-client';
 import { PowerUpKind } from '@libs/game-core';
 
 const TAU = Math.PI * 2;
@@ -18,13 +25,22 @@ const SPIN = 0.45;
 const FRONT = Math.PI / 2;
 
 /**
- * Every power-up circling an open crate, under a beam of light. Pointing at a
+ * Every power-up circling an open crate, light pouring out of it: objects in
+ * 3D, or their flat icons where 3D cannot run. Pointing at a
  * power-up's card (`active`) turns the ring until that one is at the front.
  * Decorative: the cards beside it carry the names and the rules.
  */
 @Component({
   selector: 'app-power-up-orbit',
-  template: '<canvas #canvas class="orbit" aria-hidden="true"></canvas>',
+  template: `
+    <canvas
+      #canvas
+      class="orbit"
+      [class.orbit--covered]="scene()"
+      aria-hidden="true"
+    ></canvas>
+    <div #stage class="stage" aria-hidden="true"></div>
+  `,
   styleUrl: './power-up-orbit.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,12 +49,26 @@ export class PowerUpOrbitComponent {
   /** The power-up to bring to the front, or `null` to let the ring turn. */
   readonly active = input<PowerUpKind | null>(null);
 
+  /** The 3D ring, once it is up over the flat one. */
+  readonly scene = signal<OrbitScene | null>(null);
+
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly canvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    effect(() => this.scene()?.choose(this.active()));
     afterNextRender(() => {
+      const stage = this.stage().nativeElement;
+      destroyRef.onDestroy(
+        mountWhenNear(
+          stage,
+          () => mountOrbitScene(stage, this.kinds()),
+          (scene) => this.scene.set(scene),
+        ),
+      );
+
       const canvas = this.canvas().nativeElement;
       const view = canvas.ownerDocument.defaultView;
       const ctx = canvas.getContext('2d');
@@ -68,7 +98,10 @@ export class PowerUpOrbitComponent {
       let raf = 0;
       let onScreen = false;
       const frame = (now: number) => {
-        raf = onScreen ? view.requestAnimationFrame(frame) : 0;
+        raf = 0;
+        // The 3D ring has taken over.
+        if (this.scene()) return;
+        if (onScreen) raf = view.requestAnimationFrame(frame);
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         const active = this.active();

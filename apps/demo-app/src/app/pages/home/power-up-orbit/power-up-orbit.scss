@@ -1,9 +1,19 @@
 :host {
+  position: relative;
   display: block;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
 }
 
 .orbit {
   display: block;
   width: 100%;
-  height: clamp(14rem, 34vw, 20rem);
+  height: clamp(16rem, 36vw, 25rem);
+}
+
+.orbit--covered {
+  visibility: hidden;
 }

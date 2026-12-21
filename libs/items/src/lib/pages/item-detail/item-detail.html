@@ -16,6 +16,7 @@
   <div
     showcase-stage
     class="detail__stage"
+    [style.--glow]="glow"
     (click)="isEgg && hatch()"
     [attr.role]="isEgg ? 'button' : null"
     [attr.tabindex]="isEgg ? 0 : null"
@@ -23,7 +24,14 @@
     (keydown.space)="isEgg && hatch()"
     data-testid="item-stage"
   >
-    <lib-sprite-tile [paint]="stagePainter()" [size]="256" />
+    <lib-item-picture
+      [kind]="id"
+      [paint]="stagePainter()"
+      [size]="288"
+      [stage]="stage()"
+      [studio]="studio()"
+      [live]="true"
+    />
     @if (isEgg) {
     <span class="detail__hint">{{ 'ITEMS.HATCH_HINT' | translate }}</span>
     }
@@ -98,7 +106,9 @@
   >
     <div class="detail__tiles">
       @for (size of sizes; track size.px) {
-      <lib-sprite-tile
+      <lib-item-picture
+        [kind]="id"
+        [studio]="studio()"
         [paint]="still()"
         [size]="size.px"
         [label]="size.labelKey | translate"
@@ -114,7 +124,10 @@
   >
     <div class="detail__tiles">
       @for (stage of stages; track stage) {
-      <lib-sprite-tile
+      <lib-item-picture
+        [kind]="id"
+        [studio]="studio()"
+        [stage]="stage"
         [paint]="still(stage)"
         [size]="96"
         [label]="'ITEMS.STAGE' | translate: { n: stage }"

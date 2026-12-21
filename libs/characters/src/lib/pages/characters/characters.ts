@@ -1,10 +1,14 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
+  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { RiderStudio } from '@libs/game-client';
 import {
   BASE_SPEED,
   Direction,
@@ -16,6 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CharactersStore } from '../../+state/characters.store';
 import { CharacterSprite } from '../../molecules/character-sprite/character-sprite';
 import { MountIcon } from '../../molecules/mount-icon/mount-icon';
+import { RIDER_STUDIO } from '../../services/rider-studio';
 
 /** How long each step of the walk preview lasts. */
 export const WALK_STEP_MS = 140;
@@ -70,6 +75,8 @@ export class Characters {
   readonly walkFrame = this.store.walkFrame;
 
   readonly poses = POSE_RING;
+  /** What draws the pictures in 3D, once it is open; paintings until then. */
+  readonly studio = signal<RiderStudio | null>(null);
   /** Every character plays by the base numbers for now. */
   readonly stats = { bombs: START_BOMBS, fire: START_FIRE, speed: BASE_SPEED };
 
@@ -86,6 +93,19 @@ export class Characters {
       if (!this.store.walking()) return;
       const timer = setInterval(() => this.store.stepWalk(), WALK_STEP_MS);
       onCleanup(() => clearInterval(timer));
+    });
+    const open = inject(RIDER_STUDIO);
+    let gone = false;
+    afterNextRender(() => {
+      void open().then((studio) => {
+        // Left the page while the 3D library was downloading.
+        if (gone) studio?.dispose();
+        else this.studio.set(studio);
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      gone = true;
+      this.studio()?.dispose();
     });
   }
 

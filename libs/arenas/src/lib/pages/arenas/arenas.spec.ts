@@ -66,8 +66,7 @@ describe('Arenas', () => {
       'programador',
     ]);
     expect(cards[0]).toHaveText('Lawn');
-    expect(play).toHaveBeenCalledTimes(1);
-    const canvases = play.mock.calls[0]?.[0] ?? [];
+    const canvases = play.mock.calls.flatMap(([list]) => list);
     expect(canvases.map((c) => c.dataset['video'])).toEqual([
       'arena:gramado',
       'arena:subestacao',
@@ -78,9 +77,9 @@ describe('Arenas', () => {
 
     spectator.detectChanges();
     await spectator.fixture.whenStable();
-    expect(play).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledTimes(5);
     spectator.fixture.destroy();
-    expect(stop).toHaveBeenCalled();
+    expect(stop).toHaveBeenCalledTimes(5);
   });
 
   it('ends the grid with a card for the arena still to come', () => {

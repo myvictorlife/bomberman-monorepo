@@ -200,6 +200,7 @@ const depConstraints = [
       'scope:theme-lib',
       'scope:translate',
       'scope:ui-lib',
+      'scope:view-settings-lib',
     ],
   },
 

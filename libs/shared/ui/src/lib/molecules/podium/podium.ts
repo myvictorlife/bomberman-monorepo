@@ -86,7 +86,10 @@ export function toPodium(list: readonly PodiumLine[]): PodiumStep[] {
   templateUrl: './podium.html',
   styleUrls: ['./podium.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.podium--stage]': "variant() === 'stage'" },
+  host: {
+    '[class.podium--stage]': "variant() === 'stage'",
+    '[class.podium--bare]': 'bare()',
+  },
 })
 export class PodiumComponent {
   private readonly sprites =
@@ -100,6 +103,11 @@ export class PodiumComponent {
   /** Highlights this player's step. */
   readonly myId = input<string | null>(null);
   readonly variant = input<PodiumVariant>('card');
+  /**
+   * With `stage`: only the words and numbers show, each in its usual place, for
+   * a page that draws the steps and the figures itself behind them.
+   */
+  readonly bare = input(false);
 
   readonly steps = computed(() => {
     const top = toPodium(this.entries());
