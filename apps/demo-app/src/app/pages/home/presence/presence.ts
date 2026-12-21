@@ -12,6 +12,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 /** How often the title screen asks who is around, while it is on screen. */
 const POLL_MS = 30_000;
+/** After a try that failed, one more this soon: a slow first load is not a server that is down. */
+export const RETRY_MS = 5_000;
 const FETCH_TIMEOUT_MS = 4_000;
 /** Round trips timed for the ping; the quickest is the network, the rest is noise. */
 const PING_TRIES = 2;
@@ -47,16 +49,23 @@ export class PresenceComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     const controller = new AbortController();
-    const tick = () => {
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const ask = async (again: boolean) => {
+      clearTimeout(retry);
       if (globalThis.document?.visibilityState === 'hidden') return;
-      void this.load(controller.signal);
+      await this.load(controller.signal);
+      if (!again || controller.signal.aborted || this.ping() !== null) return;
+      clearTimeout(retry);
+      retry = setTimeout(() => void ask(false), RETRY_MS);
     };
+    const tick = () => void ask(true);
     tick();
     const timer = setInterval(tick, POLL_MS);
     globalThis.document?.addEventListener('visibilitychange', tick);
     destroyRef.onDestroy(() => {
       controller.abort();
       clearInterval(timer);
+      clearTimeout(retry);
       globalThis.document?.removeEventListener('visibilitychange', tick);
     });
   }
@@ -84,6 +93,7 @@ export class PresenceComponent {
     } catch {
       // Unreachable: the pill simply is not there until the next try.
       this.presence.set(null);
+      this.ping.set(null);
     }
   }
 

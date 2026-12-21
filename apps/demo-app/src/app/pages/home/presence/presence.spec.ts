@@ -1,7 +1,7 @@
 import { environment } from '@libs/environment';
 import { createComponentFactory } from '@ngneat/spectator/vitest';
 import { provideTranslateService } from '@ngx-translate/core';
-import { PresenceComponent } from './presence';
+import { PresenceComponent, RETRY_MS } from './presence';
 
 const status = { online: 2, phase: 'waiting', playing: 0, queued: 0 };
 
@@ -50,6 +50,26 @@ describe('PresenceComponent', () => {
       'https://game.test/status',
       expect.objectContaining({ method: 'HEAD', cache: 'no-store' }),
     );
+  });
+
+  it('asks once more soon after a failure, then waits its turn', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetched = vi.fn(async (): Promise<Response> => {
+        throw new Error('timeout');
+      });
+      vi.stubGlobal('fetch', fetched);
+      const spectator = create();
+      await vi.advanceTimersByTimeAsync(RETRY_MS - 1);
+      expect(fetched).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetched).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(RETRY_MS * 2);
+      expect(fetched).toHaveBeenCalledTimes(2);
+      spectator.fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('still says who is around when the round trip cannot be timed', async () => {
