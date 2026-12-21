@@ -8,6 +8,8 @@ export class FakeConnection implements ArenaConnection {
   readonly listeners = new Map<string, ((payload: unknown) => void)[]>();
   closeListener: ((code: number) => void) | null = null;
   left = false;
+  /** Round trips asked for and not answered yet. */
+  readonly pings: ((ms: number) => void)[] = [];
 
   constructor(token = 'session-token') {
     this.token = token;
@@ -22,6 +24,10 @@ export class FakeConnection implements ArenaConnection {
     list.push(listener as (payload: unknown) => void);
     this.listeners.set(type, list);
     return () => undefined;
+  }
+
+  ping(listener: (ms: number) => void): void {
+    this.pings.push(listener);
   }
 
   onClose(listener: (code: number) => void): void {

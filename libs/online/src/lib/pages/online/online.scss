@@ -356,13 +356,16 @@
   }
 }
 
-// The view and sound switches sit at the far right of the strip, round or not.
+// The ping, view and sound switches sit at the far right of the strip, round or not.
+.online__ping,
 .online__view,
 .online__sound {
   flex: none;
   margin-left: auto;
 }
 
+.online__ping + .online__view,
+.online__ping + .online__sound,
 .online__view + .online__sound {
   margin-left: 0;
 }

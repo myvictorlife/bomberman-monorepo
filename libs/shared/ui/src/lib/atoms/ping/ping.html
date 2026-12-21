@@ -1,0 +1,14 @@
+<span
+  class="ping"
+  role="img"
+  [attr.data-quality]="quality()"
+  [attr.aria-label]="labelKey() | translate: { ms: ms() }"
+  [title]="labelKey() | translate: { ms: ms() }"
+>
+  <svg class="ping__bars" viewBox="0 0 14 12" aria-hidden="true">
+    <rect x="0" y="8" width="3.5" height="4" rx="1" />
+    <rect x="5.25" y="4" width="3.5" height="8" rx="1" />
+    <rect x="10.5" y="0" width="3.5" height="12" rx="1" />
+  </svg>
+  <span aria-hidden="true">{{ ms() }} ms</span>
+</span>

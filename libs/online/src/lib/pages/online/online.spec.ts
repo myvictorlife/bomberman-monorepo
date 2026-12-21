@@ -187,6 +187,15 @@ describe('Online', () => {
     expect(spectator.component.blocked()).toBe('sign-in');
   });
 
+  it('shows the ping on the strip once it is timed', async () => {
+    await render();
+    expect(spectator.query('[data-testid="online-ping"]')).not.toExist();
+
+    connection.pings[0]?.(42);
+    spectator.detectChanges();
+    expect(spectator.query('[data-testid="online-ping"]')).toHaveText('42 ms');
+  });
+
   describe('guests', () => {
     const identity = {
       id: 'guest:1',

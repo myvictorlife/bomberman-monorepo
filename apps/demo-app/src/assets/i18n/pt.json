@@ -101,7 +101,7 @@
     "KEY_SHIFT": "Shift",
     "KEY_CTRL": "Ctrl",
     "PRESENCE_ONLINE": "{{n}} online agora",
-    "PRESENCE_NONE": "Ninguém online agora — seja o primeiro",
+    "PRESENCE_NONE": "Ninguém online — seja o primeiro",
     "PRESENCE_PLAYING": "partida em andamento",
     "PRESENCE_COUNTDOWN": "começando em instantes",
     "PRESENCE_QUEUED": "{{queued}} na fila",
@@ -1288,5 +1288,10 @@
     "BONUS_INTRO": "Sem bichos: pegue o que puder antes do tempo acabar.",
     "TAP": "Toque para jogar",
     "TAP_HINT": "O jogo abre em tela cheia. Vire o celular, ou jogue em pé com o botão 🔄."
+  },
+  "PING": {
+    "GOOD": "Conexão com o servidor: boa ({{ms}} ms)",
+    "FAIR": "Conexão com o servidor: média ({{ms}} ms)",
+    "POOR": "Conexão com o servidor: ruim ({{ms}} ms)"
   }
 }

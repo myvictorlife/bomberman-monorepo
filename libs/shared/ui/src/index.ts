@@ -4,6 +4,7 @@ export * from './lib/atoms/badge/badge';
 export * from './lib/atoms/button/button';
 export * from './lib/atoms/card/card';
 export * from './lib/atoms/icon/icon';
+export * from './lib/atoms/ping/ping';
 export * from './lib/atoms/spinner/spinner';
 export * from './lib/atoms/switch/switch';
 export * from './lib/atoms/theme-toggle/theme-toggle';

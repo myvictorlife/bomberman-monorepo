@@ -71,6 +71,8 @@ export const RECONNECT_BASE_MS = 1_000;
 export const RECONNECT_MAX_MS = 30_000;
 /** After the server announced a restart: give it a moment to come back first. */
 export const RESTART_RETRY_MS = 2_000;
+/** How often the round trip to the server is timed. */
+export const PING_EVERY_MS = 5_000;
 /** sessionStorage key for the reconnection token, so a reload gets the same session back. */
 export const SESSION_TOKEN_KEY = 'online.session';
 
@@ -101,6 +103,8 @@ export interface OnlineState {
   serverError: ServerErrorCode | null;
   /** How far the server clock is ahead of this one, for the countdown. */
   clockOffset: number;
+  /** The round trip to the server, in ms; `null` until timed, and while disconnected. */
+  ping: number | null;
   /** What each player of the round on screen has picked up; from the arena, only when it changes. */
   hud: HudSnapshot | null;
   /** Whether the signed-in account may change the room's rules; the server says so after `hello`. */
@@ -121,6 +125,7 @@ export const initialOnlineState: OnlineState = {
   guest: null,
   serverError: null,
   clockOffset: 0,
+  ping: null,
   hud: null,
   admin: false,
   chat: [],
@@ -180,6 +185,20 @@ export const OnlineStore = signalStore(
         // Storage off: a reload is a fresh session, which still works.
       }
     };
+    let pinging: ReturnType<typeof setInterval> | undefined;
+    const stopPinging = (): void => {
+      clearInterval(pinging);
+      patchState(store, { ping: null });
+    };
+    const startPinging = (on: ArenaConnection): void => {
+      stopPinging();
+      const time = () =>
+        on.ping?.((ping) => {
+          if (connection === on) patchState(store, { ping });
+        });
+      time();
+      pinging = setInterval(time, PING_EVERY_MS);
+    };
     const cancelRetry = (): void => {
       if (retry !== null) clearTimeout(retry);
       retry = null;
@@ -233,6 +252,7 @@ export const OnlineStore = signalStore(
       // rebuilt on every frame.
       const previous = connection;
       connection = null;
+      stopPinging();
       patchState(store, {
         status: store.reconnectAttempt() ? 'reconnecting' : 'connecting',
         serverError: null,
@@ -314,6 +334,7 @@ export const OnlineStore = signalStore(
           if (connection !== opened) return;
           // Dropped, not left: get it back.
           connection = null;
+          stopPinging();
           patchState(store, { status: 'offline' });
           scheduleReconnect();
         });
@@ -322,6 +343,7 @@ export const OnlineStore = signalStore(
           reconnectAttempt: 0,
           restarting: false,
         });
+        startPinging(opened);
       } catch {
         patchState(store, { status: 'offline' });
         scheduleReconnect();
@@ -367,6 +389,7 @@ export const OnlineStore = signalStore(
         keepToken(undefined);
         const old = connection;
         connection = null;
+        stopPinging();
         void old?.leave().catch(() => undefined);
         patchState(store, { reconnectAttempt: 0, restarting: false });
       },

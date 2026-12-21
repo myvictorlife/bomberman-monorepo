@@ -5,9 +5,9 @@
 /* A live pill: the dot breathes while someone is in the room. */
 .presence {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  max-width: 100%;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -16,7 +16,23 @@
   font-size: var(--font-size-sm);
 }
 
+/* Read out when it changes; the ping beside it is not. */
+.presence__text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+// One line always: on a narrow phone what the room is doing is cut short.
+.presence__state {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .presence__dot {
+  flex: none;
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
@@ -36,6 +52,18 @@
 
 .presence__count {
   font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 30rem) {
+  .presence,
+  .presence lib-ping {
+    --font-size-sm: var(--font-size-xs);
+  }
+
+  .presence,
+  .presence__text {
+    gap: 0.375rem;
+  }
 }
 
 @keyframes presence-pulse {

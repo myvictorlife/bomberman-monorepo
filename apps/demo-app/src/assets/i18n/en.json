@@ -101,7 +101,7 @@
     "KEY_SHIFT": "Shift",
     "KEY_CTRL": "Ctrl",
     "PRESENCE_ONLINE": "{{n}} online now",
-    "PRESENCE_NONE": "Nobody online right now — be the first",
+    "PRESENCE_NONE": "Nobody online — be the first",
     "PRESENCE_PLAYING": "a round is on",
     "PRESENCE_COUNTDOWN": "starting any second",
     "PRESENCE_QUEUED": "{{queued}} in line",
@@ -1288,5 +1288,10 @@
     "BONUS_INTRO": "No critters: grab what you can before time runs out.",
     "TAP": "Tap to play",
     "TAP_HINT": "The game opens full screen. Turn your phone, or play upright with the 🔄 button."
+  },
+  "PING": {
+    "GOOD": "Connection to the server: good ({{ms}} ms)",
+    "FAIR": "Connection to the server: fair ({{ms}} ms)",
+    "POOR": "Connection to the server: poor ({{ms}} ms)"
   }
 }

@@ -35,6 +35,9 @@ config file. Ordinary app-level additions are minor.
   Every hand is modelled in one piece (`hand.ts` over `sculpt.ts`): four fingers
   and a thumb that grow out of the palm, with nails, darker in the folds. One
   shape each for a handle, a cup, a flat thing, a thumbs up and an open hand.
+- **Your ping to the game server**, as bars and ms (`lib-ping`): in the home's
+  presence pill, and on the online room's strip, timed every 5 s
+  (`ArenaConnection.ping`). No server change.
 - `lib-header` takes `[overlay]`: the bar floats, see-through and dark, over a
   picture at the top of the page.
 

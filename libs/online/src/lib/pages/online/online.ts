@@ -57,11 +57,12 @@ import {
   ButtonComponent,
   holdZoom,
   PadDirection,
+  PingComponent,
   PodiumComponent,
   PodiumPainter,
+  readStripHidden,
   SpinnerComponent,
   VirtualGamepadComponent,
-  readStripHidden,
   writeStripHidden,
 } from '@libs/ui';
 import { ViewSettingsService } from '@libs/view-settings';
@@ -212,6 +213,7 @@ function unlockOrientation(): void {
     RouterLink,
     AlertComponent,
     ButtonComponent,
+    PingComponent,
     SpinnerComponent,
     AccountPanelComponent,
     QueuePanelComponent,
@@ -285,6 +287,8 @@ export class Online {
   readonly hudStage = computed(() => this.store.hud()?.stage ?? null);
   /** Players of the round on screen, with what they picked up. */
   readonly hudPlayers = computed(() => this.store.hud()?.players ?? []);
+  /** The round trip to the server, in ms. */
+  readonly ping = this.store.ping;
   /** Sound effects off: read from `AudioSettingsService`, shared with the settings page. */
   readonly muted = computed(() => !this.audio.sfx());
   /** The round's clock as `m:ss`, or `null` with no round on. */

@@ -164,6 +164,13 @@
             [myId]="myId()"
             [compact]="true"
           />
+          } @if (ping() !== null) {
+          <lib-ping
+            class="online__ping"
+            data-theme="dark"
+            [ms]="ping()!"
+            data-testid="online-ping"
+          />
           } @if (canChooseView) {
           <button
             type="button"

@@ -7,11 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { environment } from '@libs/environment';
+import { PingComponent } from '@libs/ui';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /** How often the title screen asks who is around, while it is on screen. */
 const POLL_MS = 30_000;
 const FETCH_TIMEOUT_MS = 4_000;
+/** Round trips timed for the ping; the quickest is the network, the rest is noise. */
+const PING_TRIES = 2;
 
 /** The server's `GET /status`, by shape (the protocol's `RoomStatus`). */
 export interface RoomPresence {
@@ -24,11 +27,11 @@ export interface RoomPresence {
 /**
  * Who is in the online room right now — a live pill under the hero's buttons,
  * read from the game server's `/status` and refreshed while the tab is
- * visible. Shows nothing without a server, or when it cannot be reached.
+ * visible — and how far the server is from here. Shows nothing without a server, or when it cannot be reached.
  */
 @Component({
   selector: 'app-presence',
-  imports: [TranslatePipe],
+  imports: [PingComponent, TranslatePipe],
   templateUrl: './presence.html',
   styleUrl: './presence.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +41,8 @@ export class PresenceComponent {
   readonly serverUrl = input<string | null>(environment.gameServerUrl);
 
   readonly presence = signal<RoomPresence | null>(null);
+  /** The round trip to the server, in ms; `null` until it is timed. */
+  readonly ping = signal<number | null>(null);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -74,9 +79,32 @@ export class PresenceComponent {
       });
       const value: unknown = response.ok ? await response.json() : null;
       this.presence.set(isPresence(value) ? value : null);
+      // The request above opened the connection: these are timed on it.
+      this.ping.set(await this.time(url, signal));
     } catch {
       // Unreachable: the pill simply is not there until the next try.
       this.presence.set(null);
+    }
+  }
+
+  private async time(url: string, signal: AbortSignal): Promise<number | null> {
+    let best = Infinity;
+    try {
+      for (let i = 0; i < PING_TRIES; i++) {
+        const sent = performance.now();
+        await fetch(`${url.replace(/\/$/, '')}/status`, {
+          method: 'HEAD',
+          cache: 'no-store',
+          signal: AbortSignal.any([
+            signal,
+            AbortSignal.timeout(FETCH_TIMEOUT_MS),
+          ]),
+        });
+        best = Math.min(best, performance.now() - sent);
+      }
+      return Math.round(best);
+    } catch {
+      return null;
     }
   }
 }

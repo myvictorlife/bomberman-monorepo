@@ -13,6 +13,7 @@ import { ARENA_CONNECTOR } from '../services/online.tokens';
 import { FakeConnection } from '../testing/fake-connection';
 import {
   OnlineStore,
+  PING_EVERY_MS,
   REACTION_MS,
   SESSION_TOKEN_KEY,
   sessionTokenKey,
@@ -51,6 +52,32 @@ describe('OnlineStore', () => {
     });
     return TestBed.inject(OnlineStore);
   };
+
+  it('times the round trip while connected, and forgets it on a drop', async () => {
+    vi.useFakeTimers();
+    try {
+      const store = setup();
+      await store.connect('http://x');
+      const [first] = connections;
+      expect(store.ping()).toBeNull();
+      first?.pings[0]?.(42);
+      expect(store.ping()).toBe(42);
+
+      vi.advanceTimersByTime(PING_EVERY_MS);
+      expect(first?.pings).toHaveLength(2);
+
+      first?.close();
+      expect(store.ping()).toBeNull();
+      // An answer that was on its way when the socket fell says nothing now.
+      first?.pings[1]?.(30);
+      expect(store.ping()).toBeNull();
+      vi.advanceTimersByTime(PING_EVERY_MS / 10);
+      expect(first?.pings).toHaveLength(2);
+      store.disconnect();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('starts idle and empty', () => {
     const store = setup();

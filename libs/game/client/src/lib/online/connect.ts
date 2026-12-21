@@ -11,6 +11,8 @@ export interface ArenaConnection {
   send(type: string, payload?: unknown): void;
   /** Subscribes to one server message type; returns the unsubscribe function. */
   on<T>(type: string, listener: (payload: T) => void): () => void;
+  /** Times one round trip to the server, in ms; never answers if the connection drops. */
+  ping?(listener: (ms: number) => void): void;
   /** The connection dropped or was closed; the code says why. */
   onClose(listener: (code: number) => void): void;
   leave(): Promise<void>;
@@ -76,6 +78,7 @@ export async function connectToArena(
     token: room.reconnectionToken,
     send: (type, payload) => room.send(type, payload),
     on: (type, listener) => room.onMessage(type, listener),
+    ping: (listener) => room.ping(listener),
     onClose: (listener) => {
       room.onLeave((code) => listener(code));
     },
